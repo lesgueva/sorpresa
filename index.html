@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nos vamos a los Lagos</title>
+<meta name="theme-color" content="#12332F">
+<meta name="description" content="Ruta de los Lagos de Covadonga · PR·PNPE-2 · Cangas de Onís">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+/* ══════════════════════════════════════════════════════════
+   PALETA — Asturias en niebla
+   ══════════════════════════════════════════════════════════ */
+:root{
+  --lago:      #12332F;   /* verde lago profundo */
+  --lago-2:    #1F4B45;
+  --pizarra:   #0B1917;   /* casi negro, pizarra mojada */
+  --niebla:    #E9EDE8;   /* fondo, niebla sobre el prau */
+  --niebla-2:  #DDE3DC;
+  --calizo:    #C3CBC2;
+  --prau:      #6E8F52;   /* verde pasto */
+  --sidra:     #E0A526;   /* oro sidra = amarillo de baliza PR */
+  --hueso:     #F4F2EA;
+  --texto:     #16211F;
+  --tenue:     #5C6B66;
+
+  --ancho: 620px;
+  --r: 14px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  background:var(--niebla);
+  color:var(--texto);
+  font-family:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;
+  font-size:17px; line-height:1.62;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block}
+
+/* ── Tipografía ─────────────────────────────────────────── */
+.display{font-family:'Instrument Serif',Georgia,serif;font-weight:400;line-height:1.02;letter-spacing:-.015em}
+em{font-family:'Instrument Serif',Georgia,serif;font-style:italic}
+
+.eyebrow{
+  font-family:'Space Mono',monospace; font-size:11px; letter-spacing:.22em;
+  text-transform:uppercase; color:var(--tenue); display:flex; align-items:center; gap:11px;
+}
+.eyebrow::before{ /* baliza PR: barra blanca sobre barra amarilla */
+  content:''; width:20px; height:13px; flex:none; border-radius:2px;
+  background:linear-gradient(to bottom,#fff 0 50%,var(--sidra) 50% 100%);
+  box-shadow:0 0 0 1px rgba(22,33,31,.16);
+}
+
+/* ── Barra de progreso = baliza que avanza ──────────────── */
+#progreso{position:fixed;top:0;left:0;height:6px;width:0;z-index:60;
+  background:linear-gradient(to bottom,#fff 0 50%,var(--sidra) 50% 100%);
+  box-shadow:0 1px 3px rgba(11,25,23,.25);transition:width .1s linear}
+
+/* ══════════════════════════════════════════════════════════
+   PORTADA — el sobre cerrado
+   ══════════════════════════════════════════════════════════ */
+#sobre{
+  position:fixed;inset:0;z-index:100;background:var(--lago);color:var(--hueso);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:40px;padding:32px;text-align:center;cursor:pointer;overflow:hidden;
+  transition:opacity .7s ease,visibility .7s;
+}
+#sobre::after{ /* sin foto: la sorpresa no se adelanta */
+  content:'';position:absolute;inset:0;z-index:1;
+  background:radial-gradient(120% 82% at 50% 46%,var(--lago-2),var(--lago) 72%);
+}
+#sobre>*{position:relative;z-index:2}
+#sobre.abierto{opacity:0;visibility:hidden}
+#sobre h1{font-size:clamp(38px,11vw,62px);color:var(--hueso)}
+#sobre .toca{
+  font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.24em;
+  text-transform:uppercase;color:rgba(244,242,234,.62);
+  border:1px solid rgba(244,242,234,.26);border-radius:100px;padding:11px 22px;
+  animation:latido 2.6s ease-in-out infinite;
+}
+@keyframes latido{0%,100%{opacity:.62;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+
+/* ══════════════════════════════════════════════════════════
+   HERO
+   ══════════════════════════════════════════════════════════ */
+.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;
+  background:var(--lago);overflow:hidden}
+.hero .foto{position:absolute;inset:0}
+.hero .foto img{width:100%;height:100%;object-fit:cover;opacity:.62;
+  transform:scale(1.06);animation:respira 26s ease-in-out infinite alternate}
+@keyframes respira{to{transform:scale(1.14)}}
+.hero::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(178deg,rgba(11,25,23,.55) 0%,rgba(11,25,23,.1) 34%,rgba(18,51,47,.86) 78%,var(--lago) 100%)}
+.hero .txt{position:relative;z-index:2;width:100%;max-width:var(--ancho);
+  margin:0 auto;padding:0 22px 64px;color:var(--hueso)}
+.hero h1{font-size:clamp(46px,14.5vw,86px);margin:0}
+.hero h1 span{display:block;font-style:italic;color:var(--sidra)}
+.flecha{position:absolute;left:50%;bottom:22px;z-index:3;translate:-50% 0;
+  color:rgba(244,242,234,.5);animation:baja 2.2s ease-in-out infinite}
+@keyframes baja{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+
+/* ══════════════════════════════════════════════════════════
+   ESTRUCTURA
+   ══════════════════════════════════════════════════════════ */
+section{padding:74px 0}
+.wrap{max-width:var(--ancho);margin:0 auto;padding:0 22px}
+.cabecera{margin-bottom:34px}
+.cabecera h2{font-family:'Instrument Serif',Georgia,serif;font-weight:400;
+  font-size:clamp(33px,8.4vw,46px);line-height:1.05;letter-spacing:-.015em;margin-top:14px}
+.cabecera p{color:var(--tenue);margin-top:12px;max-width:44ch}
+
+.oscura{background:var(--lago);color:var(--hueso)}
+.oscura .cabecera h2{color:var(--hueso)}
+.oscura .cabecera p{color:rgba(244,242,234,.68)}
+.oscura .eyebrow{color:rgba(244,242,234,.6)}
+
+/* ── Ficha técnica ──────────────────────────────────────── */
+.ficha{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;
+  background:var(--calizo);border:1px solid var(--calizo);border-radius:var(--r);overflow:hidden}
+.ficha div{background:var(--niebla);padding:18px 16px}
+.ficha dt{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--tenue);margin-bottom:7px}
+.ficha dd{font-family:'Space Mono',monospace;font-size:23px;font-weight:700;
+  line-height:1.1;color:var(--lago)}
+.ficha dd small{display:block;font-family:'Archivo',sans-serif;font-size:12.5px;
+  font-weight:400;color:var(--tenue);letter-spacing:0;margin-top:5px}
+
+.perfil{margin-top:22px;border:1px solid var(--calizo);border-radius:var(--r);
+  padding:18px 16px 12px;background:var(--hueso)}
+.perfil .t{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--tenue);margin-bottom:12px}
+
+/* ── Galería ────────────────────────────────────────────── */
+.galeria{display:flex;gap:12px;overflow-x:auto;padding:0 22px 14px;
+  scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.galeria::-webkit-scrollbar{height:0}
+.galeria figure{flex:0 0 76%;max-width:340px;scroll-snap-align:center}
+.marco{position:relative;aspect-ratio:4/5;border-radius:var(--r);overflow:hidden;
+  background:linear-gradient(160deg,var(--lago-2),var(--lago) 55%,#0d2724)}
+.marco img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.marco::before{content:'';position:absolute;inset:0;z-index:0;opacity:.5;
+  background:
+    radial-gradient(60% 40% at 30% 88%,rgba(110,143,82,.5),transparent 70%),
+    linear-gradient(to top,rgba(233,237,232,.14) 0 22%,transparent 22%)}
+.galeria figcaption{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--tenue);margin-top:10px}
+
+/* ── Franja: foto a sangre entre secciones ──────────────── */
+.franja{position:relative;overflow:hidden;background:var(--lago);
+  height:clamp(300px,56svh,440px)}
+.franja img{width:100%;height:100%;object-fit:cover}
+.franja::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(to top,rgba(11,25,23,.88) 0%,rgba(11,25,23,.34) 40%,
+    rgba(11,25,23,.08) 62%,rgba(11,25,23,.34) 100%)}
+.franja figcaption{position:absolute;left:0;right:0;bottom:0;z-index:2;
+  max-width:var(--ancho);margin:0 auto;padding:0 22px 26px;color:var(--hueso)}
+.franja figcaption b{display:block;font-family:'Instrument Serif',Georgia,serif;
+  font-weight:400;font-size:clamp(28px,7.6vw,40px);line-height:1.06;letter-spacing:-.015em}
+.franja figcaption span{display:block;font-family:'Space Mono',monospace;font-size:10.5px;
+  letter-spacing:.2em;text-transform:uppercase;color:rgba(244,242,234,.6);margin-top:9px}
+/* la franja no se desliza: hace un zoom lento al entrar */
+.franja.rev{opacity:1;transform:none}
+.franja.rev img{transform:scale(1.1);transition:transform 2s cubic-bezier(.2,.6,.2,1)}
+.franja.rev.visto img{transform:none}
+
+/* ── Foto suelta dentro de una sección ──────────────────── */
+.retrato{margin-top:26px}
+.retrato .marco{aspect-ratio:3/2}
+.retrato figcaption{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--tenue);margin-top:10px}
+.oscura .retrato figcaption{color:rgba(244,242,234,.6)}
+
+/* ── Trío de fotos dentro de una sección ────────────────── */
+.trio{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:26px}
+.trio figure:first-child{grid-column:1/-1}
+.trio .marco{aspect-ratio:4/3}
+.trio figure:first-child .marco{aspect-ratio:3/2}
+.trio figcaption{font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--tenue);margin-top:9px}
+.oscura .trio figcaption{color:rgba(244,242,234,.6)}
+
+/* ── Rejilla de tarjetas (fauna / comida) ───────────────── */
+.rejilla{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tarjeta{background:var(--hueso);border:1px solid var(--calizo);border-radius:var(--r);
+  overflow:hidden;transition:transform .25s ease,box-shadow .25s ease}
+.tarjeta:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(11,25,23,.1)}
+.tarjeta .foto{position:relative;aspect-ratio:4/3;overflow:hidden;
+  background:linear-gradient(150deg,var(--lago-2),var(--lago) 60%,#0d2724)}
+.tarjeta .foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tarjeta .cuerpo{padding:13px 14px 16px}
+.tarjeta h3{font-size:15.5px;font-weight:600;line-height:1.25}
+.tarjeta .lat{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em;
+  color:var(--tenue);margin-top:3px}
+.tarjeta p{font-size:13.5px;line-height:1.5;color:var(--tenue);margin-top:8px}
+.oscura .tarjeta{background:rgba(244,242,234,.05);border-color:rgba(244,242,234,.16)}
+.oscura .tarjeta h3{color:var(--hueso)}
+.oscura .tarjeta p,.oscura .tarjeta .lat{color:rgba(244,242,234,.62)}
+.rejilla.dos{grid-template-columns:repeat(2,1fr)}
+/* la comida entra por los ojos: foto cuadrada y más grande */
+#comida .tarjeta .foto{aspect-ratio:1/1}
+
+/* ── Bloques de texto / prácticos ───────────────────────── */
+.datos{list-style:none;border-top:1px solid var(--calizo)}
+.datos li{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--calizo);
+  font-size:15px;align-items:baseline}
+.datos b{flex:0 0 108px;font-family:'Space Mono',monospace;font-size:10.5px;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--tenue);font-weight:400}
+.datos span{flex:1}
+
+/* ── Aparición al hacer scroll ──────────────────────────── */
+.rev{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s ease}
+.rev.visto{opacity:1;transform:none}
+
+:focus-visible{outline:2px solid var(--sidra);outline-offset:3px}
+
+@media (min-width:560px){
+  .ficha{grid-template-columns:repeat(3,1fr)}
+  .rejilla{grid-template-columns:repeat(3,1fr)}
+  .rejilla.dos{grid-template-columns:repeat(2,1fr)}
+  .galeria{padding-left:calc((100vw - var(--ancho))/2 + 22px)}
+  .trio{grid-template-columns:repeat(3,1fr)}
+  .trio figure:first-child{grid-column:auto}
+  .trio figure:first-child .marco{aspect-ratio:4/3}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .rev{opacity:1;transform:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<div id="progreso"></div>
+
+<!-- ═══════════════ PORTADA ═══════════════ -->
+<div id="sobre" role="button" tabindex="0" aria-label="Abrir la sorpresa">
+  <h1 class="display">¿Qué será,<br><em>pichurra?</em></h1>
+  <span class="toca">Toca para abrir</span>
+</div>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<header class="hero">
+  <div class="foto">
+    <img referrerpolicy="no-referrer" src="img/portada.jpg" data-remoto="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/LAGOS_DE_COVADONGA_4.jpg/1280px-LAGOS_DE_COVADONGA_4.jpg"
+         alt="El lago Enol con el pico reflejado y una vaca pastando" onerror="if(this.dataset.remoto){this.src=this.dataset.remoto;this.dataset.remoto='';}else{this.remove();}">
+  </div>
+  <div class="txt">
+    <h1 class="display">Nos vamos<br><span>a los Lagos de Covadonga</span></h1>
+  </div>
+  <svg class="flecha" width="22" height="30" viewBox="0 0 22 30" fill="none" aria-hidden="true">
+    <path d="M11 2v24M4 19l7 7 7-7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  </svg>
+</header>
+
+<!-- ═══════════════ LA RUTA ═══════════════ -->
+<section id="ruta">
+  <div class="wrap">
+    <div class="cabecera rev">
+      <p class="eyebrow">La ruta</p>
+      <h2>Circular de los Lagos<br>de Covadonga</h2>
+    </div>
+
+    <dl class="ficha rev">
+      <div><dt>Distancia</dt><dd>6 km<small>Recorrido circular</small></dd></div>
+      <div><dt>Duración</dt><dd>2–2½ h<small>4 h con paradas</small></dd></div>
+      <div><dt>Desnivel</dt><dd>~150 m<small>Acumulado, suave</small></dd></div>
+      <div><dt>Dificultad</dt><dd>Baja<small>Sendero marcado</small></dd></div>
+      <div><dt>Altitud</dt><dd>1.100 m<small>Enol 1.070 · Ercina 1.108</small></dd></div>
+      <div><dt>Baliza</dt><dd>PR·PNPE<small>Blanca y amarilla</small></dd></div>
+    </dl>
+
+    <div class="perfil rev">
+      <p class="t">Perfil aproximado del recorrido</p>
+      <svg viewBox="0 0 520 130" width="100%" role="img" aria-label="Perfil de altitud: sube unos 150 metros y vuelve al punto de partida">
+        <defs>
+          <linearGradient id="g-perfil" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#6E8F52" stop-opacity=".45"/>
+            <stop offset="1" stop-color="#6E8F52" stop-opacity=".05"/>
+          </linearGradient>
+        </defs>
+        <line x1="0" y1="104" x2="520" y2="104" stroke="#C3CBC2" stroke-width="1"/>
+        <path d="M0,86 C40,84 58,60 96,56 C130,52 150,74 186,70 C214,67 232,34 268,30
+                 C300,27 318,52 352,58 C388,64 404,44 436,50 C470,56 494,80 520,84 L520,104 L0,104 Z"
+              fill="url(#g-perfil)"/>
+        <path d="M0,86 C40,84 58,60 96,56 C130,52 150,74 186,70 C214,67 232,34 268,30
+                 C300,27 318,52 352,58 C388,64 404,44 436,50 C470,56 494,80 520,84"
+              fill="none" stroke="#1F4B45" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="96" cy="56" r="4" fill="#E0A526"/>
+        <circle cx="268" cy="30" r="4" fill="#E0A526"/>
+        <circle cx="436" cy="50" r="4" fill="#E0A526"/>
+        <text x="96" y="122" text-anchor="middle" font-family="Space Mono,monospace" font-size="10" fill="#5C6B66">Mirador</text>
+        <text x="268" y="122" text-anchor="middle" font-family="Space Mono,monospace" font-size="10" fill="#5C6B66">Ercina</text>
+        <text x="436" y="122" text-anchor="middle" font-family="Space Mono,monospace" font-size="10" fill="#5C6B66">Enol</text>
+      </svg>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════ GALERÍA ═══════════════ -->
+<section id="galeria">
+  <div class="wrap">
+    <div class="cabecera rev">
+      <p class="eyebrow">El sitio</p>
+      <h2>Esto es lo que hay allí</h2>
+    </div>
+  </div>
+  <div class="galeria rev">
+    <figure>
+      <div class="marco"><img loading="lazy" referrerpolicy="no-referrer" alt="Lago Enol"
+        src="img/enol.jpg" data-remoto="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Vista_Lago_Enol.jpg/500px-Vista_Lago_Enol.jpg" onerror="if(this.dataset.remoto){this.src=this.dataset.remoto;this.dataset.remoto='';}else{this.remove();}"></div>
+      <figcaption>Lago Enol · 1.070 m</figcaption>
+    </figure>
+    <figure>
+      <div class="marco"><img loading="lazy" referrerpolicy="no-referrer" alt="Lago Ercina"
+        src="img/ercina.jpg" data-remoto="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Covadonga_-_Lago_Ercina_1.jpg/500px-Covadonga_-_Lago_Ercina_1.jpg" onerror="if(this.dataset.remoto){this.src=this.dataset.remoto;this.dataset.remoto='';}else{this.remove();}"></div>
+      <figcaption>Lago Ercina · 1.108 m</figcaption>
+    </figure>
+    <figure>
+      <div class="marco"><img loading="lazy" referrerpolicy="no-referrer" alt="Vistas desde el Mirador del Príncipe"
+        src="img/mirador.jpg" data-remoto="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Vistas_desde_el_Mirador_del_Pr%C3%ADncipe_%28Lagos_de_Covadonga%2C_Picos_de_Europa%2C_Asturias%2C_Espa%C3%B1a%29_02.JPG/500px-Vistas_desde_el_Mirador_del_Pr%C3%ADncipe_%28Lagos_de_Covadonga%2C_Picos_de_Europa%2C_Asturias%2C_Espa%C3%B1a%29_02.JPG" onerror="if(this.dataset.remoto){this.src=this.dataset.remoto;this.dataset.remoto='';}else{this.remove();}"></div>
+      <figcaption>Mirador del Príncipe</figcaption>
+    </figure>
+    <figure>
+      <div class="marco"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="Los Picos de Europa desde el camino a los lagos"
+        src="img/picos.jpg" data-remoto="https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/A_cami%C3%B1o_de_los_Lagos_de_Covadonga_%282%29.JPG/500px-A_cami%C3%B1o_de_los_Lagos_de_Covadonga_%282%29.JPG" onerror="if(this.dataset.remoto){this.src=this.dataset.remoto;this.dataset.remoto='';}else{this.remove();}"></div>
+      <figcaption>Los Picos, subiendo</figcaption>
+    </figure>
+    <figure>
+      <div class="marco"><img loading="lazy" referrerpolicy="no-referrer" alt="Vistas de los lagos de Covadonga"
+        src="img/altos-enol.jpg" data-remoto="https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Vistas_lagos_de_covadonga_09.jpg/500px-Vistas_lagos_de_covadonga_09.jpg" onerror="if(this.dataset.remoto){this.src=this.dataset.remoto;this.dataset.remoto='';}else{this.remove();}"></div>
+      <figcaption>Los altos de Enol</figcaption>
+    </figure>
+    <figure>
+      <div class="marco"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="Lago Bricial"
+        src="img/bricial.jpg" data-remoto="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Lago_Bricial.jpg/500px-Lago_Bricial.jpg" onerror="if(this.dataset.remoto){this.src=this.dataset.remoto;this.dataset.remoto='';}else{this.remove();}"></div>
+      <figcaption>Bricial · el tercer lago</figcaption>
+    </figure>
+    <figure>
+      <div class="marco"><img loading="lazy" referrerpolicy="no-referrer" alt="Lago Ercina entre la niebla"
+        src="img/niebla.jpg" data-remoto="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/Lago_Ercina_%28Lagos_de_Covadonga%2C_Picos_de_Europa%2C_Asturias%2C_Espa%C3%B1a%29_03.JPG/500px-Lago_Ercina_%28Lagos_de_Covadonga%2C_Picos_de_Europa%2C_Asturias%2C_Espa%C3%B1a%29_03.JPG" onerror="if(this.dataset.remoto){this.src=this.dataset.remoto;this.dataset.remoto='';}else{this.remove();}"></div>
+      <figcaption>Cuando entra la niebla</figcaption>
+    </figure>
+    <figure>
+      <div class="marco"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="Hayedo en los alrededores de los lagos"
+        src="img/hayedo.jpg" data-remoto="https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Hayas_en_los_alrededores_de_los_Lagos_de_Covadonga_%28Picos_de_Europa%2C_Asturias%2C_Espa%C3%B1a%29.JPG/500px-Hayas_en_los_alrededores_de_los_Lagos_de_Covadonga_%28Picos_de_Europa%2C_Asturias%2C_Espa%C3%B1a%29.JPG" onerror="if(this.dataset.remoto){this.src=this.dataset.remoto;this.dataset.remoto='';}else{this.remove();}"></div>
+      <figcaption>El hayedo</figcaption>
+    </figure>
+    <figure>
+      <div class="marco"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="Capilla en la zona de los lagos con los Picos nevados al fondo"
+        src="img/capilla.jpg" data-remoto="https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Capilla_en_la_zona_de_los_Lagos_de_Covadonga_%28Picos_de_Europa%2C_Asturias%2C_Espa%C3%B1a%29.JPG/500px-Capilla_en_la_zona_de_los_Lagos_de_Covadonga_%28Picos_de_Europa%2C_Asturias%2C_Espa%C3%B1a%29.JPG" onerror="if(this.dataset.remoto){this.src=this.dataset.remoto;this.dataset.remoto='';}else{this.remove();}"></div>
+      <figcaption>Una capilla en la vega</figcaption>
+    </figure>
+    <figure>
+      <div class="marco"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="Basílica de Covadonga vista desde el aire"
+        src="img/basilica.jpg" data-remoto="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Covadonga%2C_basilica_03.jpg/500px-Covadonga%2C_basilica_03.jpg" onerror="if(this.dataset.remoto){this.src=this.dataset.remoto;this.dataset.remoto='';}else{this.remove();}"></div>
+      <figcaption>Covadonga · de camino</figcaption>
+    </figure>
+    <figure>
+      <div class="marco"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="La Santa Cueva de Covadonga"
+        src="img/santa-cueva.jpg" data-remoto="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/La_Santa_Cueva_de_Covadonga%2C_Asturias.JPG/500px-La_Santa_Cueva_de_Covadonga%2C_Asturias.JPG" onerror="if(this.dataset.remoto){this.src=this.dataset.remoto;this.dataset.remoto='';}else{this.remove();}"></div>
+      <figcaption>La Santa Cueva</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ═══════════════ FAUNA ═══════════════ -->
+<section class="oscura" id="fauna">
+  <div class="wrap">
+    <div class="cabecera rev">
+      <p class="eyebrow">Quién vive aquí</p>
+      <h2>Con quién vamos a<br>cruzarnos</h2>
+    </div>
+    <div class="rejilla dos rev">
+
+      <article class="tarjeta">
+        <div class="foto"><img loading="lazy" referrerpolicy="no-referrer" alt="Rebecos en los Picos de Europa"
+          src="img/rebeco.jpg" data-remoto="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Rebecos_en_Picos_de_Europa%2C_BK1D3929.jpg/500px-Rebecos_en_Picos_de_Europa%2C_BK1D3929.jpg" onerror="if(this.dataset.remoto){this.src=this.dataset.remoto;this.dataset.remoto='';}else{this.remove();}"></div>
+        <div class="cuerpo">
+          <h3>Rebeco</h3><p class="lat">Rupicapra pyrenaica parva</p>
+          <p>El símbolo del parque. Ágil, pequeño y con dos cuernos en gancho. Se ven en las crestas, así que toca mirar hacia arriba.</p>
+        </div>
+      </article>
+      <article class="tarjeta">
+        <div class="foto"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="Vaca casina pastando a la orilla de un lago de Covadonga"
+          src="img/vaca-lago.jpg" data-remoto="https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Vaca_Lagos_de_Covadonga.jpg/500px-Vaca_Lagos_de_Covadonga.jpg" onerror="if(this.dataset.remoto){this.src=this.dataset.remoto;this.dataset.remoto='';}else{this.remove();}"></div>
+        <div class="cuerpo">
+          <h3>Vaca casina</h3><p class="lat">Asturiana de la Montaña</p>
+          <p>Pequeña, rojiza y dueña absoluta del camino. El sonido de fondo de toda la ruta es su esquila.</p>
+        </div>
+      </article>
+      <article class="tarjeta">
+        <div class="foto"><img loading="lazy" referrerpolicy="no-referrer" alt="Urogallo macho"
+          src="img/urogallo.jpg" data-remoto="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Tetrao_urogallus_-_Eurasian_Capercaille_-_Tj%C3%A4der.jpg/500px-Tetrao_urogallus_-_Eurasian_Capercaille_-_Tj%C3%A4der.jpg" onerror="if(this.dataset.remoto){this.src=this.dataset.remoto;this.dataset.remoto='';}else{this.remove();}"></div>
+        <div class="cuerpo">
+          <h3>Urogallo</h3><p class="lat">Tetrao urogallus cantabricus</p>
+          <p>La subespecie cantábrica está en peligro crítico y vive en hayedos como el de Palomberu. Verlo sería lotería.</p>
+        </div>
+      </article>
+      <article class="tarjeta">
+        <div class="foto"><img loading="lazy" referrerpolicy="no-referrer" alt="Quebrantahuesos en vuelo"
+          src="img/quebrantahuesos.jpg" data-remoto="https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Quebrantahuesos_%28Gypaetus_barbatus%29_Bearded_Vulture.jpg/500px-Quebrantahuesos_%28Gypaetus_barbatus%29_Bearded_Vulture.jpg" onerror="if(this.dataset.remoto){this.src=this.dataset.remoto;this.dataset.remoto='';}else{this.remove();}"></div>
+        <div class="cuerpo">
+          <h3>Quebrantahuesos y buitres</h3><p class="lat">Gypaetus barbatus · Gyps fulvus</p>
+          <p>Casi siempre hay algo planeando en círculos sobre las paredes de caliza. Levanta la vista de vez en cuando.</p>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ COMIDA ═══════════════ -->
+<section id="comida">
+  <div class="wrap">
+    <div class="cabecera rev">
+      <p class="eyebrow">Lo importante</p>
+      <h2>Lo que vamos a comer<br>después</h2>
+    </div>
+    <div class="rejilla rev">
+
+      <article class="tarjeta">
+        <div class="foto"><img loading="lazy" referrerpolicy="no-referrer" alt="Plato de fabada asturiana"
+          src="img/fabada.jpg" data-remoto="https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Fabada_wiki.jpg/500px-Fabada_wiki.jpg" onerror="if(this.dataset.remoto){this.src=this.dataset.remoto;this.dataset.remoto='';}else{this.remove();}"></div>
+        <div class="cuerpo">
+          <h3>Fabada</h3>
+          <p>Fabes de la Granja con chorizo, morcilla, lacón y tocino. Contundente en el mejor sentido de la palabra.</p>
+        </div>
+      </article>
+      <article class="tarjeta">
+        <div class="foto"><img loading="lazy" referrerpolicy="no-referrer" alt="Queso de Cabrales"
+          src="img/cabrales.jpg" data-remoto="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/Queso_Cabrales_-_Casa_Mingo.JPG/500px-Queso_Cabrales_-_Casa_Mingo.JPG" onerror="if(this.dataset.remoto){this.src=this.dataset.remoto;this.dataset.remoto='';}else{this.remove();}"></div>
+        <div class="cuerpo">
+          <h3>Cabrales y Gamonéu</h3>
+          <p>Quesos azules curados en cuevas de los Picos. El Gamonéu se hace justo aquí, en Cangas de Onís y Onís.</p>
+        </div>
+      </article>
+      <article class="tarjeta">
+        <div class="foto"><img loading="lazy" referrerpolicy="no-referrer" alt="Cachopo asturiano"
+          src="img/cachopo.jpg" data-remoto="https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Cachopo%2C_KANTXA_Bera-Bera_01.jpg/500px-Cachopo%2C_KANTXA_Bera-Bera_01.jpg" onerror="if(this.dataset.remoto){this.src=this.dataset.remoto;this.dataset.remoto='';}else{this.remove();}"></div>
+        <div class="cuerpo">
+          <h3>Cachopo</h3>
+          <p>Dos filetes de ternera rellenos de jamón y queso, empanados. Se pide uno para dos. Créeme.</p>
+        </div>
+      </article>
+      <article class="tarjeta">
+        <div class="foto"><img loading="lazy" referrerpolicy="no-referrer" alt="Escanciando sidra asturiana"
+          src="img/sidra.jpg" data-remoto="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Escanciar.jpg/500px-Escanciar.jpg" onerror="if(this.dataset.remoto){this.src=this.dataset.remoto;this.dataset.remoto='';}else{this.remove();}"></div>
+        <div class="cuerpo">
+          <h3>Sidra escanciada</h3>
+          <p>Se echa desde arriba para que rompa contra el vaso, y se bebe de un trago. Eso es un culín.</p>
+        </div>
+      </article>
+      <article class="tarjeta">
+        <div class="foto"><img loading="lazy" referrerpolicy="no-referrer" alt="Arroz con leche"
+          src="img/arroz-con-leche.jpg" data-remoto="https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Arroz_con_leche_in_a_pot.JPG/500px-Arroz_con_leche_in_a_pot.JPG" onerror="if(this.dataset.remoto){this.src=this.dataset.remoto;this.dataset.remoto='';}else{this.remove();}"></div>
+        <div class="cuerpo">
+          <h3>Arroz con leche</h3>
+          <p>Cremoso, cocido a fuego lento y con la capa de azúcar quemada por encima. En Asturias es un asunto serio.</p>
+        </div>
+      </article>
+      <article class="tarjeta">
+        <div class="foto"><img loading="lazy" referrerpolicy="no-referrer" alt="Casadielles asturianas"
+          src="img/casadielles.jpg" data-remoto="https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Casadielles_-_2006.jpg/500px-Casadielles_-_2006.jpg" onerror="if(this.dataset.remoto){this.src=this.dataset.remoto;this.dataset.remoto='';}else{this.remove();}"></div>
+        <div class="cuerpo">
+          <h3>Casadielles</h3>
+          <p>Empanadillas fritas rellenas de nuez y anís, rebozadas en azúcar. Perfectas para la mochila.</p>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ CANGAS DE ONÍS ═══════════════ -->
+<section class="oscura" id="base">
+  <div class="wrap">
+    <div class="cabecera rev">
+      <p class="eyebrow">Nuestra base</p>
+      <h2>Dormimos en<br>Cangas de Onís</h2>
+    </div>
+    <ul class="datos rev" style="border-color:rgba(244,242,234,.16)">
+      <li style="border-color:rgba(244,242,234,.16)"><b>El puente</b><span>El «puente romano» —en realidad medieval— con la Cruz de la Victoria colgando en el centro. De noche está iluminado.</span></li>
+      <li style="border-color:rgba(244,242,234,.16)"><b>Sidrerías</b><span>La calle principal es prácticamente una sidrería detrás de otra.</span></li>
+      <li style="border-color:rgba(244,242,234,.16)"><b>Mercado</b><span>Los domingos por la mañana, con quesos de la zona.</span></li>
+      <li style="border-color:rgba(244,242,234,.16)"><b>A los lagos</b><span>Unos 25 km. Covadonga queda a mitad de camino.</span></li>
+    </ul>
+    <div class="trio rev">
+      <figure>
+        <div class="marco"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="La plaza del Mercado de Cangas de Onís, con la iglesia de Santa María"
+          src="img/plaza-mercado.jpg" data-remoto="https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Plaza_del_Mercado._Cangas_de_On%C3%ADs.jpg/500px-Plaza_del_Mercado._Cangas_de_On%C3%ADs.jpg" onerror="if(this.dataset.remoto){this.src=this.dataset.remoto;this.dataset.remoto='';}else{this.remove();}"></div>
+        <figcaption>La plaza del Mercado · los domingos</figcaption>
+      </figure>
+      <figure>
+        <div class="marco"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="Calle de San Pelayo, en el casco antiguo de Cangas de Onís"
+          src="img/casco-antiguo.jpg" data-remoto="https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Calle_san_Pelayo%2C_Cangas_de_On%C3%ADs.jpg/500px-Calle_san_Pelayo%2C_Cangas_de_On%C3%ADs.jpg" onerror="if(this.dataset.remoto){this.src=this.dataset.remoto;this.dataset.remoto='';}else{this.remove();}"></div>
+        <figcaption>El casco antiguo</figcaption>
+      </figure>
+      <figure>
+        <div class="marco"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="Calle principal de Cangas de Onís con un almacén de quesos artesanos"
+          src="img/quesos-calle.jpg" data-remoto="https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/2481-Cangas_de_Onis_%28Asturias%29_%286846544775%29.jpg/500px-2481-Cangas_de_Onis_%28Asturias%29_%286846544775%29.jpg" onerror="if(this.dataset.remoto){this.src=this.dataset.remoto;this.dataset.remoto='';}else{this.remove();}"></div>
+        <figcaption>Quesos artesanos en la calle</figcaption>
+      </figure>
+    </div>
+    <figure class="retrato rev">
+      <div class="marco"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="La Cruz de la Victoria colgada del arco del puente romano"
+        src="img/cruz-puente.jpg" data-remoto="https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/J22_820_Cangas_de_On%C3%ADs%2C_Puente_romano.jpg/500px-J22_820_Cangas_de_On%C3%ADs%2C_Puente_romano.jpg" onerror="if(this.dataset.remoto){this.src=this.dataset.remoto;this.dataset.remoto='';}else{this.remove();}"></div>
+      <figcaption>La Cruz de la Victoria, colgada del arco</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ═══════════════ FRANJA · CIERRE ═══════════════ -->
+<figure class="franja rev">
+  <img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="Amanecer en el lago Enol"
+    src="img/franja-enol.jpg" data-remoto="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Ma%C3%B1ana_en_el_Lago_Enol.jpg/1280px-Ma%C3%B1ana_en_el_Lago_Enol.jpg" onerror="if(this.dataset.remoto){this.src=this.dataset.remoto;this.dataset.remoto='';}else{this.remove();}">
+</figure>
+
+
+<script>
+/* ── El sobre ───────────────────────────────────────────── */
+(function(){
+  const sobre = document.getElementById('sobre');
+  let abierto = false;
+  document.body.style.overflow = 'hidden';
+  function abrir(){
+    if(abierto) return; abierto = true;
+    sobre.classList.add('abierto');
+    document.body.style.overflow = '';
+    window.scrollTo(0,0);
+    setTimeout(()=>sobre.remove(), 800);
+  }
+  sobre.addEventListener('click', abrir);
+  sobre.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); abrir(); }});
+})();
+
+/* ── Barra de progreso ──────────────────────────────────── */
+(function(){
+  const barra = document.getElementById('progreso');
+  function pinta(){
+    const alto = document.documentElement.scrollHeight - window.innerHeight;
+    barra.style.width = (alto > 0 ? (window.scrollY / alto) * 100 : 0) + '%';
+  }
+  window.addEventListener('scroll', pinta, {passive:true});
+  window.addEventListener('resize', pinta); pinta();
+})();
+
+/* ── Aparición al hacer scroll ──────────────────────────── */
+(function(){
+  const elems = document.querySelectorAll('.rev');
+  if(!('IntersectionObserver' in window) ||
+     window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    elems.forEach(e=>e.classList.add('visto')); return;
+  }
+  const obs = new IntersectionObserver((entradas)=>{
+    entradas.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('visto'); obs.unobserve(en.target); }});
+  }, {threshold:.14, rootMargin:'0px 0px -40px 0px'});
+  elems.forEach(e=>obs.observe(e));
+})();
+</script>
+</body>
+</html>
