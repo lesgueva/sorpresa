@@ -20,4 +20,7 @@ baladas, dance, hip hop, flamenco y rumba), mezcla de todo, o tus propios artist
 ## Detalles técnicos
 - Un único `index.html`, sin dependencias que instalar. Hay que servirlo por internet (por ejemplo con GitHub Pages).
 - Canciones: fragmentos de 30 s de iTunes, con Deezer como respaldo; o tus propios archivos de audio.
-- Conexión entre móviles: PeerJS (servicio público gratuito).
+- Conexión entre móviles: PeerJS (servicio público gratuito) con servidores STUN y un servidor de relevo TURN público,
+  para poder jugar desde redes distintas (wifi, datos móviles). Si no conectáis, en «Avanzado» se puede poner un TURN propio.
+- Los errores distinguen entre fallo del servicio, partida inexistente y fallo de la conexión directa entre móviles.
+- Quien crea la partida debe dejar la pantalla encendida; la página la mantiene activa y se reconecta al servicio al volver a primer plano.
