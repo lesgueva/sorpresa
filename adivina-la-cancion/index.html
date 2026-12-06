@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Adivina la canción · duelo de 16 cartones</title>
+<title>Adivina la canción · duelo de 8 cartones</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 :root{
   --bg:#12121c; --panel:#1c1c2e; --card:#27273f; --card2:#30304f; --txt:#f2f2fa; --mut:#9a9ab8;
-  --p0:#ff7a59; --p1:#37d6c4; --ok:#3ddc84; --bad:#ff4d6d;
+  --p0:#ff7a59; --p1:#37d6c4; --ok:#3ddc84; --bad:#ff4d6d; --fire:#ffb84d;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -19,9 +19,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* ---------- setup / lobby / final ---------- */
 #setup,#final,#lobby{min-height:100dvh;align-items:center;justify-content:center;padding:20px}
-.panel{background:var(--panel);border-radius:20px;padding:24px;width:min(560px,100%);display:flex;flex-direction:column;gap:16px;box-shadow:0 10px 40px #0007}
+.panel{background:var(--panel);border-radius:20px;padding:24px;width:min(600px,100%);display:flex;flex-direction:column;gap:16px;box-shadow:0 10px 40px #0007}
 h1{margin:0;font-size:1.7rem;line-height:1.1}
-h1 small{display:block;font-size:.9rem;color:var(--mut);font-weight:400;margin-top:6px}
+h1 small{display:block;font-size:.88rem;color:var(--mut);font-weight:400;margin-top:8px;line-height:1.35}
 label.f{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--mut)}
 input[type=text],select{background:var(--card);border:2px solid transparent;border-radius:12px;padding:11px 13px;color:var(--txt);font:inherit;width:100%}
 input[type=text]:focus,select:focus{outline:none;border-color:#6a6ad0}
@@ -32,11 +32,12 @@ input[type=text]:focus,select:focus{outline:none;border-color:#6a6ad0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:2px solid var(--card2);background:var(--card);border-radius:999px;padding:7px 13px;font-size:.88rem}
 .chip.on{border-color:#7b7bff;background:#34345e}
+.gt{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:6px 0 -2px}
 .hint{font-size:.8rem;color:var(--mut);margin:0}
 .big{border:0;border-radius:14px;padding:14px;font-size:1.1rem;font-weight:700;background:linear-gradient(135deg,var(--p0),#ff4d8d);color:#fff}
 .big:disabled{opacity:.5}
 .sec{background:var(--card);color:var(--txt);border:0;border-radius:12px;padding:12px;font-weight:600}
-#err{color:var(--bad);font-size:.88rem;min-height:1em;margin:0}
+#err{color:var(--bad);font-size:.88rem;min-height:1em;margin:0;word-break:break-word}
 #fileInfo{font-size:.85rem;color:var(--mut)}
 .blk{display:flex;flex-direction:column;gap:12px}
 #codeIn{text-align:center;font-size:1.6rem;letter-spacing:.3em;text-transform:uppercase;font-weight:800}
@@ -45,27 +46,36 @@ input[type=text]:focus,select:focus{outline:none;border-color:#6a6ad0}
 
 /* ---------- game ---------- */
 #game{height:100dvh;flex-direction:column;overflow:hidden}
-#game.side{flex-direction:row}
-.board{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;gap:6px;padding:8px;
-  padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
-.board.flip{transform:rotate(180deg)}
-.board.hide{display:none}
-.hd{display:flex;align-items:center;gap:10px;min-height:44px}
-.who{display:flex;align-items:baseline;gap:8px;flex:0 0 auto}
+.mid{flex:0 0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 12px;background:var(--panel);
+  padding-top:max(6px,env(safe-area-inset-top));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+.mid .rd{font-weight:800;font-size:.95rem;white-space:nowrap}
+#vs{font-weight:700;font-size:.9rem;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fire{color:var(--fire)}
+.bar{flex:1 1 100%;order:9;height:6px;background:var(--card);border-radius:3px;overflow:hidden}
+.bar>div{height:100%;width:0;background:#9d8cff}
+.mini{border:0;background:var(--card2);border-radius:10px;padding:7px 11px;font-size:.85rem}
+.mini.exit{background:none;color:var(--mut)}
+
+.board{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;gap:8px;padding:8px;
+  padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right));padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.hd{display:flex;align-items:center;gap:10px;min-height:48px}
+.who{display:flex;align-items:baseline;gap:8px;flex:0 0 auto;color:var(--p0)}
+.board[data-p="1"] .who{color:var(--p1)}
 .who b{font-size:1.05rem;max-width:7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.score{font-size:1.9rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
-.board[data-p="0"] .who{color:var(--p0)} .board[data-p="1"] .who{color:var(--p1)}
-.msg{flex:1;min-width:0;font-size:.85rem;color:var(--txt);line-height:1.2}
-.msg.win{color:var(--ok);font-weight:700}.msg.lose{color:var(--bad);font-weight:700}
-.next{display:none;flex:0 0 auto;border:0;border-radius:12px;padding:10px 14px;background:#fff;color:#111;font-weight:800}
+.score{font-size:2rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.msg{flex:1;min-width:0;font-size:.88rem;color:var(--txt);line-height:1.2}
+.msg.win{color:var(--ok);font-weight:700}.msg.lose{color:var(--bad);font-weight:700}.msg.combo{color:var(--fire);font-weight:800}
+.next{display:none;flex:0 0 auto;border:0;border-radius:12px;padding:11px 15px;background:#fff;color:#111;font-weight:800}
 .over .next{display:block}
-.grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:6px}
-.card{position:relative;border:2px solid transparent;background:var(--card);border-radius:12px;padding:5px 6px;
-  display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:2px;
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,1fr);gap:8px}
+@media (min-aspect-ratio:1/1){.grid{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr)}}
+.card{position:relative;border:2px solid transparent;background:var(--card);border-radius:16px;padding:8px 10px;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:4px;
   overflow:hidden;min-width:0;min-height:0;touch-action:manipulation;user-select:none;-webkit-user-select:none;
-  font-size:clamp(10px,min(2.7vw,2.1vh),17px);line-height:1.15}
-.card .t{font-weight:700;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
-.card .a{color:var(--mut);font-size:.82em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+  font-size:clamp(14px,min(4.8vw,3.1vh),24px);line-height:1.18}
+@media (min-aspect-ratio:1/1){.card{font-size:clamp(14px,min(2.8vw,4.6vh),26px)}}
+.card .t{font-weight:700;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.card .a{color:var(--mut);font-size:.8em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 .board[data-p="0"] .card:active,.board[data-p="0"] .card.pend{border-color:var(--p0)}
 .board[data-p="1"] .card:active,.board[data-p="1"] .card.pend{border-color:var(--p1)}
 .card.wrong{background:#4a1a2a;border-color:var(--bad);opacity:.55}
@@ -73,28 +83,6 @@ input[type=text]:focus,select:focus{outline:none;border-color:#6a6ad0}
 .card.locked{pointer-events:none}
 .card.dim{opacity:.45}
 .card.right.dim{opacity:1}
-
-.mid{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:12px;padding:4px 12px;background:var(--panel);
-  padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
-#game.side .mid{flex-direction:column;width:96px;padding:12px 6px}
-.mid .rd{font-weight:800;font-size:.95rem;white-space:nowrap;text-align:center}
-.eq{display:flex;gap:3px;align-items:flex-end;height:22px}
-.eq i{width:5px;height:6px;background:#9d8cff;border-radius:2px}
-.playing .eq i{animation:eq .7s ease-in-out infinite alternate}
-.eq i:nth-child(2){animation-delay:.2s!important}.eq i:nth-child(3){animation-delay:.4s!important}.eq i:nth-child(4){animation-delay:.1s!important}
-@keyframes eq{from{height:4px}to{height:22px}}
-.bar{flex:1;height:6px;background:var(--card);border-radius:3px;overflow:hidden;min-width:40px}
-#game.side .bar{flex:none;width:100%}
-.bar>div{height:100%;width:0;background:#9d8cff}
-.mini{border:0;background:var(--card2);border-radius:10px;padding:7px 11px;font-size:.85rem}
-.mini.exit{background:none;color:var(--mut)}
-#vs{font-weight:700;font-size:.9rem;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.onl{display:none}
-#game.online .onl{display:block}
-#game.online .mid{order:-1;flex-wrap:wrap;padding-top:max(6px,env(safe-area-inset-top))}
-#game.online .eq{display:none}
-#game.online .bar{flex:1 1 100%;order:9}
-#game.online #vs{display:block}
 
 /* final */
 .trophy{font-size:3.2rem;text-align:center}
@@ -110,21 +98,19 @@ input[type=text]:focus,select:focus{outline:none;border-color:#6a6ad0}
 <!-- ============ AJUSTES ============ -->
 <section id="setup" class="screen on">
   <div class="panel">
-    <h1>🎧 Adivina la canción<small>Suena una canción, 16 cartones, el más rápido se lleva el punto.</small></h1>
+    <h1>🎧 Adivina la canción
+      <small>Suena una canción y hay 8 cartones. El primero que acierta suma <b>+1</b>; acertar tarde no suma; fallar resta <b>−1</b>.
+      Si eres el primero en acertar <b>3 canciones seguidas</b>, ¡<span class="fire">🔥 combo: +1 extra</span>!</small>
+    </h1>
 
-    <div class="tabs">
-      <button id="mLocal" class="on">📱 Un solo móvil</button>
-      <button id="mOnline">📱📱 Cada uno en su móvil</button>
-    </div>
-    <div class="tabs hidden" id="roleTabs">
+    <div class="tabs" id="roleTabs">
       <button id="rCreate" class="on">Crear partida</button>
       <button id="rJoin">Unirme con código</button>
     </div>
 
-    <div class="row" id="rowNames">
-      <label class="f"><span id="n0lbl">Jugador 1</span><input type="text" id="n0" value="Jugador 1" maxlength="14"></label>
-      <label class="f" id="wrapN1">Jugador 2<input type="text" id="n1" value="Jugador 2" maxlength="14"></label>
-    </div>
+    <label class="f">Tu nombre
+      <input type="text" id="n0" value="Jugador 1" maxlength="14">
+    </label>
 
     <div class="blk hidden" id="joinBox">
       <label class="f">Código de la partida
@@ -133,17 +119,9 @@ input[type=text]:focus,select:focus{outline:none;border-color:#6a6ad0}
     </div>
 
     <div class="blk" id="srcBlock">
-      <div class="row">
-        <label class="f">Rondas
-          <select id="rounds"><option>5</option><option selected>10</option><option>15</option><option>20</option></select>
-        </label>
-        <label class="f" id="wrapLayout">Disposición
-          <select id="layout">
-            <option value="face">Cara a cara (en la mesa)</option>
-            <option value="side">Lado a lado (horizontal)</option>
-          </select>
-        </label>
-      </div>
+      <label class="f">Rondas
+        <select id="rounds"><option>5</option><option selected>10</option><option>15</option><option>20</option></select>
+      </label>
 
       <div class="tabs">
         <button id="tabNet" class="on">🔎 Canciones de internet</button>
@@ -151,7 +129,7 @@ input[type=text]:focus,select:focus{outline:none;border-color:#6a6ad0}
       </div>
 
       <div id="paneNet" class="blk">
-        <div class="chips" id="chips"></div>
+        <div id="themes" class="blk"></div>
         <label class="f">…o escribe tus artistas (separados por comas)
           <input type="text" id="custom" placeholder="Ej: Queen, Shakira, Rosalía, Coldplay">
         </label>
@@ -159,15 +137,15 @@ input[type=text]:focus,select:focus{outline:none;border-color:#6a6ad0}
       </div>
 
       <div id="paneFiles" class="blk hidden">
-        <button class="sec" id="pick">Elegir archivos de audio (mínimo 16)</button>
+        <button class="sec" id="pick">Elegir archivos de audio (mínimo 12)</button>
         <input type="file" id="files" accept="audio/*" multiple hidden>
         <div id="fileInfo">Ningún archivo elegido.</div>
-        <p class="hint">Mejor si se llaman «Artista - Título.mp3». Suena un trozo de 30 s desde un punto al azar. En partida de dos móviles, el sonido saldría solo del móvil de quien crea la partida.</p>
+        <p class="hint">Mejor si se llaman «Artista - Título.mp3». Suena un trozo de 30 s desde un punto al azar. El sonido sale solo del móvil de quien crea la partida.</p>
       </div>
     </div>
 
     <p id="err"></p>
-    <button class="big" id="start">Empezar</button>
+    <button class="big" id="start">Crear partida</button>
   </div>
 </section>
 
@@ -184,32 +162,22 @@ input[type=text]:focus,select:focus{outline:none;border-color:#6a6ad0}
 
 <!-- ============ JUEGO ============ -->
 <section id="game" class="screen">
-  <div class="board" data-p="0" id="b0">
-    <div class="hd">
-      <div class="who"><b class="nm">J1</b><span class="score">0</span></div>
-      <div class="msg"></div>
-      <button class="next">Siguiente ▶</button>
-    </div>
-    <div class="grid"></div>
-  </div>
-
   <div class="mid" id="mid">
     <div class="rd" id="rd">Ronda 1/10</div>
-    <div id="vs" class="onl"></div>
-    <div class="eq"><i></i><i></i><i></i><i></i></div>
-    <div class="bar"><div id="prog"></div></div>
-    <button class="mini onl" id="snd">🔊</button>
+    <div id="vs"></div>
+    <button class="mini" id="snd">🔊</button>
     <button class="mini" id="replay">🔁</button>
     <button class="mini exit" id="exit">✕</button>
+    <div class="bar"><div id="prog"></div></div>
   </div>
 
-  <div class="board" data-p="1" id="b1">
+  <div class="board" id="board" data-p="0">
     <div class="hd">
-      <div class="who"><b class="nm">J2</b><span class="score">0</span></div>
-      <div class="msg"></div>
-      <button class="next">Siguiente ▶</button>
+      <div class="who"><b id="nm">Yo</b><span class="score" id="score">0</span></div>
+      <div class="msg" id="msg"></div>
+      <button class="next" id="next">Siguiente ▶</button>
     </div>
-    <div class="grid"></div>
+    <div class="grid" id="grid"></div>
   </div>
 </section>
 
@@ -228,24 +196,54 @@ input[type=text]:focus,select:focus{outline:none;border-color:#6a6ad0}
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
-const PRESETS = {
-  'Pop español':   ['Alejandro Sanz','Melendi','Pablo Alborán','Aitana','Rosalía','Malú','Manuel Carrasco','David Bisbal','Estopa','Dani Martín','Amaral','La Oreja de Van Gogh'],
-  'Éxitos internacionales': ['Ed Sheeran','Adele','Coldplay','Dua Lipa','The Weeknd','Bruno Mars','Taylor Swift','Billie Eilish','Harry Styles','Rihanna','Imagine Dragons','Sia'],
-  'Rock clásico':  ['Queen','Led Zeppelin','AC/DC','The Rolling Stones','Pink Floyd','Guns N\' Roses','Nirvana','Bon Jovi','U2','Scorpions','Aerosmith','Dire Straits'],
-  'Latino y reggaeton': ['Bad Bunny','Karol G','Daddy Yankee','J Balvin','Shakira','Maluma','Ozuna','Rauw Alejandro','Feid','Anuel AA','Enrique Iglesias','Ricky Martin'],
-  'Años 80 y 90':  ['Michael Jackson','Madonna','Prince','a-ha','Duran Duran','Backstreet Boys','Spice Girls','Britney Spears','Whitney Houston','Cyndi Lauper','Phil Collins','George Michael']
-};
+
+/* ---------- temáticas ---------- */
+const THEME_GROUPS = [
+  { title: 'Por época', list: {
+    '🎸 Pop español 80s': ['Mecano','Hombres G','Alaska y Dinarama','Nacha Pop','Duncan Dhu','Los Secretos','Radio Futura','Miguel Bosé','Loquillo','Ana Belén','Tino Casal','Objetivo Birmania'],
+    '📼 Pop español 90s': ['La Oreja de Van Gogh','Alejandro Sanz','Presuntos Implicados','Los Rodríguez','Amaral','Jarabe de Palo','Estopa','Rosana','Ketama','M-Clan','Café Quijano','Marta Sánchez'],
+    '💿 Pop español 2000s': ['El Canto del Loco','David Bisbal','Chenoa','Malú','David Bustamante','Melendi','Pereza','Fito y Fitipaldis','Dani Martín','Merche','Efecto Mariposa','La Quinta Estación'],
+    '🔥 Pop español actual': ['Aitana','Rosalía','Pablo Alborán','Manuel Carrasco','Lola Índigo','Quevedo','C. Tangana','Nathy Peluso','Abraham Mateo','Cepeda','Dani Fernández','Blanca Paloma'],
+    '📻 Hits internacionales 80s': ['Michael Jackson','Madonna','Prince','a-ha','Duran Duran','Cyndi Lauper','Whitney Houston','Phil Collins','George Michael','Tears for Fears','Depeche Mode','Wham!'],
+    '🕺 Hits internacionales 90s': ['Backstreet Boys','Spice Girls','Britney Spears','Celine Dion','Mariah Carey','Take That','Robbie Williams','Ace of Base','Aqua','Savage Garden','*NSYNC','Shania Twain'],
+    '🎤 Hits internacionales 2000s': ['Beyoncé','Rihanna','Black Eyed Peas','Katy Perry','Lady Gaga','Kelly Clarkson','Avril Lavigne','P!nk','Usher','Justin Timberlake','Christina Aguilera','Maroon 5'],
+    '⭐ Éxitos actuales': ['Dua Lipa','The Weeknd','Taylor Swift','Billie Eilish','Harry Styles','Olivia Rodrigo','Sabrina Carpenter','Ariana Grande','Doja Cat','Ed Sheeran','Bruno Mars','Imagine Dragons'],
+    '🌴 Años 60 y 70': ['The Beatles','ABBA','Bee Gees','Elvis Presley','Fleetwood Mac','Eagles','Stevie Wonder','Elton John','Rod Stewart','The Rolling Stones','Creedence Clearwater Revival','Carpenters']
+  }},
+  { title: 'Por estilo', list: {
+    '🤘 Rock clásico': ['Queen','Led Zeppelin','AC/DC','The Rolling Stones','Pink Floyd','Guns N\' Roses','Nirvana','Bon Jovi','U2','Scorpions','Aerosmith','Dire Straits'],
+    '🇪🇸 Rock español': ['Héroes del Silencio','Extremoduro','Barricada','Los Suaves','Rosendo','Platero y Tú','Marea','Leño','Obús','Siniestro Total','Burning','Los Enemigos'],
+    '🎸 Rock de los 90 y 2000': ['Nirvana','Pearl Jam','Red Hot Chili Peppers','Green Day','Foo Fighters','Linkin Park','Blink-182','The Killers','Muse','Coldplay','Oasis','Radiohead'],
+    '🕶️ Indie español': ['Vetusta Morla','Izal','Love of Lesbian','Lori Meyers','Sidonie','Supersubmarina','Second','Dorian','Viva Suecia','Carolina Durante','Hinds','Zahara'],
+    '🌶️ Reggaeton clásico': ['Daddy Yankee','Don Omar','Wisin & Yandel','Tego Calderón','Plan B','Zion & Lennox','Arcángel','Ivy Queen','Nicky Jam','Alexis & Fido','Héctor el Father','Tito El Bambino'],
+    '💃 Latino y reggaeton actual': ['Bad Bunny','Karol G','J Balvin','Maluma','Ozuna','Rauw Alejandro','Feid','Anuel AA','Myke Towers','Sech','Jhay Cortez','Mora'],
+    '🌎 Pop latino': ['Shakira','Ricky Martin','Enrique Iglesias','Luis Miguel','Chayanne','Juanes','Carlos Vives','Marc Anthony','Thalía','Ricardo Arjona','Camilo','Sebastián Yatra'],
+    '💞 Baladas románticas': ['Alejandro Sanz','Pablo Alborán','Manuel Carrasco','David Bisbal','Camilo','Sam Smith','Adele','Ed Sheeran','Lewis Capaldi','Whitney Houston','Celine Dion','Luis Fonsi'],
+    '🪩 Dance y eurodance': ['2 Unlimited','Snap!','Haddaway','La Bouche','Culture Beat','Real McCoy','Corona','Aqua','Vengaboys','Eiffel 65','David Guetta','Calvin Harris'],
+    '🎤 Hip hop': ['Eminem','Kendrick Lamar','Drake','Jay-Z','50 Cent','Snoop Dogg','2Pac','Nas','Kanye West','Outkast','The Notorious B.I.G.','Dr. Dre'],
+    '🥁 Flamenco y rumba': ['Estopa','Ketama','Gipsy Kings','Camarón de la Isla','Pitingo','Diego el Cigala','Niña Pastori','Los del Río','Chambao','Rosario','Los Chichos','Los Chunguitos']
+  }}
+];
+const MIX = '🎲 Mezcla de todo';
+const PRESETS = {};
+THEME_GROUPS.forEach(g => Object.assign(PRESETS, g.list));
+PRESETS[MIX] = null;   // se arma al cargar con artistas al azar de todas las temáticas
+
+const N_CARDS = 8;           // cartones por ronda
+const MIN_SONGS = 12;        // canciones mínimas para jugar
 const LISTEN = 30;           // segundos de escucha por ronda
 const AFTER_FIRST = 10000;   // ms que tiene el otro tras el primer acierto
 const AFTER_END = 6000;      // ms de margen cuando acaba el audio
 const TIE_WINDOW = 250;      // ms que espera el anfitrión por si llega un acierto anterior del otro móvil (red)
+const COMBO_AT = 3;          // primeros seguidos para el punto extra
 const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 
 /* ---------- estado ---------- */
-let uiMode = 'local', role = 'create', source = 'net', preset = Object.keys(PRESETS)[0], fileTracks = [];
-let mode = 'local';          // 'local' | 'host' | 'guest'
-let me = 0;                  // en modo online: mi número de jugador
-let pool = [], cfg = null, scores = [0,0], names = ['Jugador 1','Jugador 2'], used = new Set(), roundNo = 0, gid = 0, st = null;
+let role = 'create', source = 'net', preset = '🎸 Pop español 80s', fileTracks = [];
+let mode = 'idle';           // 'host' | 'guest' | 'idle'
+let me = 0;                  // mi número de jugador (0 = anfitrión, 1 = invitado)
+let pool = [], cfg = null, scores = [0,0], streaks = [0,0], names = ['Jugador 1','Jugador 2'];
+let used = new Set(), roundNo = 0, gid = 0, st = null;
 let timer = null, listenTimer = null, barTimer = null, pingTimer = null, startAt = 0, audioDone = false;
 let roundT0 = 0, rtt = 120, lastView = null, curTrack = null, soundOn = true, guestSent = false;
 let peer = null, conn = null;
@@ -260,7 +258,7 @@ function unlockAudio(){ audio.src = SILENT; audio.play().catch(()=>{}); }   // s
 let jc = 0;
 function jsonp(url){
   return new Promise((res, rej) => {
-    const cb = '__itunes' + (jc++), s = document.createElement('script');
+    const cb = '__jp' + (jc++), s = document.createElement('script');
     const clean = () => { clearTimeout(t); delete window[cb]; s.remove(); };
     const t = setTimeout(() => { clean(); rej(new Error('timeout')); }, 12000);
     window[cb] = d => { clean(); res(d); };
@@ -269,6 +267,8 @@ function jsonp(url){
     document.head.appendChild(s);
   });
 }
+
+/* ---------- canciones de internet ---------- */
 let netDiag = new Set(), itunesFails = 0;
 const diag = (who, e) => netDiag.add(who + ': ' + (e && e.message || e));
 function pushUnique(out, seen, t){ if (!seen.has(t.key)) { seen.add(t.key); out.push(t); } }
@@ -308,7 +308,7 @@ async function fetchArtist(a){
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const cacheGet = k => { try { const c = JSON.parse(localStorage.getItem('adv1:' + k)); return c && Date.now() - c.t < 7*864e5 ? c.v : null; } catch(e) { return null; } };
 const cacheSet = (k, v) => { try { localStorage.setItem('adv1:' + k, JSON.stringify({ t:Date.now(), v })); } catch(e) {} };
-// iTunes limita las peticiones (~20 por minuto): pocas a la vez, con reintentos y guardando las respuestas en el móvil
+// pocas peticiones a la vez, con reintento y caché en el móvil
 async function fetchArtistSafe(a){
   const k = a.toLowerCase(), c = cacheGet(k); if (c) return c;
   let err;
@@ -318,9 +318,17 @@ async function fetchArtistSafe(a){
   }
   throw err;
 }
-async function loadNet(){
+function themeArtists(){
   const custom = $('#custom').value.split(',').map(s=>s.trim()).filter(Boolean).slice(0,10);
-  const queue = custom.length ? custom : shuffle(PRESETS[preset]);
+  if (custom.length) return { list:custom, all:true };
+  if (preset === MIX) {
+    const union = [...new Set(Object.values(PRESETS).filter(Boolean).flat())];
+    return { list:shuffle(union).slice(0, 12), all:false };
+  }
+  return { list:shuffle(PRESETS[preset]), all:false };
+}
+async function loadNet(){
+  const { list:queue, all:useAll } = themeArtists();
   const all = [], seen = new Set(), ids = new Set();
   let ok = 0, fail = 0, next = 0; netDiag = new Set(); itunesFails = 0;
   const take = n => queue.slice(next, next += n);
@@ -331,23 +339,27 @@ async function loadNet(){
       while (idx < list.length) { const a = list[idx++]; try { add(await fetchArtistSafe(a)); ok++; } catch(e) { fail++; } }
     }));
   }
-  await run(take(custom.length ? queue.length : 6));
+  await run(take(useAll ? queue.length : 6));
   while (ok > 0 && all.length < 24 && next < queue.length) await run(take(3));
   if (!ok) throw new Error('No pude cargar canciones de internet (iTunes ni Deezer). Espera un minuto y prueba otra vez, prueba con otra red (wifi o datos) o desactiva bloqueadores de contenido; si no, usa «Mis archivos». Detalle técnico: ' + ([...netDiag].join(' · ') || 'sin respuesta'));
   return all;
 }
 async function loadPool(){
   const p = source==='net' ? await loadNet() : fileTracks;
-  if (p.length < 16) throw new Error('Solo hay ' + p.length + ' canciones y necesito al menos 16' + (source==='net' ? '. Prueba con más artistas.' : '.'));
+  if (p.length < MIN_SONGS) throw new Error('Solo hay ' + p.length + ' canciones y necesito al menos ' + MIN_SONGS + (source==='net' ? '. Prueba con más artistas u otra temática.' : '.'));
   return p;
 }
 
 /* ---------- ajustes (UI) ---------- */
-const chips = $('#chips');
-Object.keys(PRESETS).forEach(k => {
-  const b = document.createElement('button'); b.className = 'chip' + (k===preset?' on':''); b.textContent = k;
-  b.onclick = () => { preset = k; chips.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c===b)); $('#custom').value=''; };
-  chips.appendChild(b);
+const themes = $('#themes');
+THEME_GROUPS.concat([{ title:'Sorpresa', list:{ [MIX]:null } }]).forEach(g => {
+  const h = document.createElement('div'); h.className = 'gt'; h.textContent = g.title; themes.appendChild(h);
+  const box = document.createElement('div'); box.className = 'chips'; themes.appendChild(box);
+  Object.keys(g.list).forEach(k => {
+    const b = document.createElement('button'); b.className = 'chip' + (k===preset?' on':''); b.textContent = k; b.dataset.k = k;
+    b.onclick = () => { preset = k; themes.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c===b)); $('#custom').value=''; };
+    box.appendChild(b);
+  });
 });
 $('#tabNet').onclick = () => setSource('net');
 $('#tabFiles').onclick = () => setSource('files');
@@ -365,24 +377,17 @@ $('#files').onchange = e => {
     const m = name.match(/^(.+?)\s+-\s+(.+)$/); if (m) { artist = m[1]; title = m[2]; }
     return { id:'f'+i, title, artist, src:URL.createObjectURL(f), local:true, key:norm(title)+norm(artist) };
   });
-  $('#fileInfo').textContent = fileTracks.length ? fileTracks.length + ' canciones cargadas' + (fileTracks.length<16?' (faltan ' + (16-fileTracks.length) + ')':' ✓') : 'Ningún archivo elegido.';
+  $('#fileInfo').textContent = fileTracks.length ? fileTracks.length + ' canciones cargadas' + (fileTracks.length<MIN_SONGS?' (faltan ' + (MIN_SONGS-fileTracks.length) + ')':' ✓') : 'Ningún archivo elegido.';
 };
 
-$('#mLocal').onclick = () => { uiMode = 'local'; setupUI(); };
-$('#mOnline').onclick = () => { uiMode = 'online'; setupUI(); };
 $('#rCreate').onclick = () => { role = 'create'; setupUI(); };
 $('#rJoin').onclick = () => { role = 'join'; setupUI(); };
 function setupUI(){
-  const local = uiMode==='local', join = !local && role==='join';
-  $('#mLocal').classList.toggle('on', local); $('#mOnline').classList.toggle('on', !local);
-  $('#roleTabs').classList.toggle('hidden', local);
-  $('#rCreate').classList.toggle('on', role==='create'); $('#rJoin').classList.toggle('on', role==='join');
-  $('#n0lbl').textContent = local ? 'Jugador 1' : 'Tu nombre';
-  $('#wrapN1').classList.toggle('hidden', !local);
-  $('#wrapLayout').classList.toggle('hidden', !local);
+  const join = role === 'join';
+  $('#rCreate').classList.toggle('on', !join); $('#rJoin').classList.toggle('on', join);
   $('#srcBlock').classList.toggle('hidden', join);
   $('#joinBox').classList.toggle('hidden', !join);
-  $('#start').textContent = local ? 'Empezar' : join ? 'Unirme a la partida' : 'Crear partida';
+  $('#start').textContent = join ? 'Unirme a la partida' : 'Crear partida';
   $('#err').textContent = '';
 }
 
@@ -392,21 +397,18 @@ $('#start').onclick = async () => {
   const label = btn.textContent;
   btn.disabled = true;
   try {
-    if (uiMode === 'online' && role === 'join') { btn.textContent = 'Conectando…'; await joinGame(); }
+    if (role === 'join') { btn.textContent = 'Conectando…'; await joinGame(); }
     else {
       btn.textContent = 'Cargando canciones…';
-      cfg = { rounds:+$('#rounds').value, layout:$('#layout').value };
+      cfg = { rounds:+$('#rounds').value };
       pool = await loadPool();
       cfg.rounds = Math.min(cfg.rounds, pool.length);
-      if (uiMode === 'local') {
-        mode = 'local'; names = [$('#n0').value.trim() || 'Jugador 1', $('#n1').value.trim() || 'Jugador 2']; soundOn = true;
-        newGame();
-      } else { btn.textContent = 'Creando sala…'; await hostGame(); }
+      btn.textContent = 'Creando sala…'; await hostGame();
     }
-  } catch (e) { err.textContent = e.message; cleanupNet(); }
+  } catch (e) { err.textContent = e.message; cleanupNet(); mode = 'idle'; }
   btn.disabled = false; btn.textContent = label;
 };
-$('#again').onclick = () => { if (mode !== 'guest') newGame(); };
+$('#again').onclick = () => { if (mode === 'host') newGame(); };
 $('#menu').onclick = leave;
 $('#exit').onclick = leave;
 $('#lobbyCancel').onclick = leave;
@@ -421,7 +423,7 @@ function cleanupNet(){
 function leave(msg){
   stopAudio(); clearTimeout(timer); clearTimeout(listenTimer); clearInterval(barTimer);
   if (st && st.win) clearTimeout(st.win);
-  cleanupNet(); mode = 'local'; st = null; lastView = null; $('#game').dataset.key = '';
+  cleanupNet(); mode = 'idle'; st = null; lastView = null; $('#game').dataset.key = '';
   show('setup'); $('#err').textContent = typeof msg === 'string' ? msg : '';
 }
 
@@ -442,8 +444,8 @@ async function hostGame(){
       break;
     } catch (e) {
       try { peer.destroy(); } catch(_){} peer = null;
-      if (e.type !== 'unavailable-id' && k >= 3) throw new Error('No pude crear la sala. Comprueba tu conexión e inténtalo de nuevo.');
       if (e.message === 'timeout') throw new Error('El servicio de conexión no responde. Inténtalo de nuevo en un momento.');
+      if (e.type !== 'unavailable-id' && k >= 3) throw new Error('No pude crear la sala. Comprueba tu conexión e inténtalo de nuevo.');
     }
   }
   if (!peer) throw new Error('No pude crear la sala. Inténtalo de nuevo.');
@@ -499,9 +501,9 @@ async function joinGame(){
   show('lobby');
 }
 
-/* ---------- partida (autoridad: local o anfitrión) ---------- */
+/* ---------- partida (autoridad: el anfitrión) ---------- */
 function newGame(){
-  scores = [0,0]; used = new Set(); roundNo = 0; gid++;
+  scores = [0,0]; streaks = [0,0]; used = new Set(); roundNo = 0; gid++;
   $('#game').dataset.key = '';
   nextRound();
 }
@@ -512,8 +514,8 @@ function nextRound(){
   const avail = pool.filter(t => !used.has(t.id));
   const ans = avail[Math.random()*avail.length|0];
   used.add(ans.id);
-  const others = shuffle(pool.filter(t => t.id !== ans.id)).slice(0, 15);
-  st = { ans, cards: shuffle([ans, ...others]), phase:'play', done:[null,null], first:null, delta:[0,0], picks:[[],[]], t:[null,null], win:null };
+  const others = shuffle(pool.filter(t => t.id !== ans.id)).slice(0, N_CARDS - 1);
+  st = { ans, cards: shuffle([ans, ...others]), phase:'play', done:[null,null], first:null, delta:[0,0], bonus:[false,false], picks:[[],[]], t:[null,null], win:null };
   roundT0 = performance.now();
   curTrack = { src: ans.src, local: !!ans.local };
   clearTimeout(timer); clearTimeout(listenTimer); audioDone = false;
@@ -525,7 +527,7 @@ function nextRound(){
 function view(){
   const over = st.phase === 'over';
   const ai = st.cards.findIndex(c => c.id === st.ans.id);
-  return { gid, round:roundNo, rounds:cfg.rounds, phase:st.phase, names:[...names], scores:[...scores],
+  return { gid, round:roundNo, rounds:cfg.rounds, phase:st.phase, names:[...names], scores:[...scores], streaks:[...streaks], bonus:[...st.bonus],
     cards: st.cards.map(c => ({ t:c.title, a:c.artist })), done:[...st.done], first:st.first,
     picks: st.picks.map(a => [...a]), ansIdx: over ? ai : -1, src: st.ans.local ? null : st.ans.src };
 }
@@ -542,7 +544,7 @@ function pick(p, i, el){
   if (ok) {
     st.done[p] = 'ok'; st.t[p] = el;
     if (st.first !== null) st.delta[p] = 0;
-    else if (!st.win) { if (mode === 'local') finalizeFirst(); else st.win = setTimeout(() => { finalizeFirst(); publish(); }, TIE_WINDOW); }
+    else if (!st.win) st.win = setTimeout(() => { finalizeFirst(); publish(); }, TIE_WINDOW);
   } else {
     scores[p]--; st.delta[p] = -1; st.done[p] = 'fail'; st.picks[p].push(i);
   }
@@ -554,12 +556,15 @@ function finalizeFirst(){
   const c = [0,1].filter(p => st.done[p] === 'ok').sort((a,b) => st.t[a] - st.t[b]);
   if (!c.length) return;
   const f = c[0]; st.first = f; scores[f]++; st.delta[f] = 1;
+  streaks[f]++;
+  if (streaks[f] >= COMBO_AT) { scores[f]++; st.delta[f] = 2; st.bonus[f] = true; streaks[f] = 0; }   // combo: punto extra
   c.slice(1).forEach(p => st.delta[p] = 0);
   clearTimeout(timer); timer = setTimeout(() => { endRound(); }, AFTER_FIRST);
 }
 function endRound(){
   if (!st || st.phase !== 'play') return;
   finalizeFirst();
+  [0,1].forEach(p => { if (st.first !== p) streaks[p] = 0; });   // la racha solo cuenta primeros aciertos seguidos
   clearTimeout(timer); clearTimeout(listenTimer); st.phase = 'over';
   publish();
 }
@@ -572,14 +577,13 @@ function finish(){
 
 function onAudioDone(){
   if (audioDone) return; audioDone = true;
-  audio.pause(); $('#mid').classList.remove('playing');
-  if (mode !== 'guest' && st && st.phase === 'play' && st.first === null && !st.win) { clearTimeout(timer); timer = setTimeout(endRound, AFTER_END); }
+  audio.pause();
+  if (mode === 'host' && st && st.phase === 'play' && st.first === null && !st.win) { clearTimeout(timer); timer = setTimeout(endRound, AFTER_END); }
 }
 
 /* ---------- audio ---------- */
 function startAudio(){
   $('#replay').textContent = '🔁';
-  $('#mid').classList.add('playing');
   if (!soundOn || !curTrack) return;
   const t = curTrack;
   audio.pause(); audio.src = t.src; startAt = 0;
@@ -593,17 +597,16 @@ function startAudio(){
   };
   audio.load();
 }
-function stopAudio(){ audio.pause(); $('#mid').classList.remove('playing'); }
+function stopAudio(){ audio.pause(); }
 audio.ontimeupdate = () => { if (audio.currentTime - startAt >= LISTEN) onAudioDone(); };
 audio.onended = onAudioDone;
 $('#replay').onclick = () => {
-  const over = lastView && lastView.phase !== 'play';
-  if (over || !curTrack) return;
+  if (!lastView || lastView.phase !== 'play' || !curTrack) return;
   unlockAudio();
   if (!soundOn) { soundOn = true; $('#snd').textContent = '🔊'; startAudio(); return; }
   audioDone = false; audio.src = curTrack.src; audio.load();
   audio.onloadedmetadata = () => { audio.onloadedmetadata = null; try { audio.currentTime = startAt; } catch(e){} audio.play().catch(()=>{}); };
-  $('#replay').textContent = '🔁'; $('#mid').classList.add('playing');
+  $('#replay').textContent = '🔁';
 };
 $('#snd').onclick = () => {
   unlockAudio(); soundOn = !soundOn; $('#snd').textContent = soundOn ? '🔊' : '🔇';
@@ -611,49 +614,44 @@ $('#snd').onclick = () => {
   else if (lastView && lastView.phase === 'play') startAudio();
 };
 
-/* ---------- pintar (igual en local, anfitrión e invitado) ---------- */
-function onPick(p, i, btn){
+/* ---------- pintar ---------- */
+function onPick(i, btn){
   if (mode === 'guest') {
     if (!lastView || lastView.phase !== 'play' || lastView.done[me] || guestSent || !conn || !conn.open) return;
     guestSent = true; btn.classList.add('pend');
     conn.send({ t:'pick', i, el: performance.now() - roundT0 });
-  } else pick(p, i);
+  } else if (mode === 'host') pick(0, i);
 }
-function buildGrid(p, v){
-  const grid = $('#b'+p+' .grid'); grid.innerHTML = '';
+function buildGrid(v){
+  const grid = $('#grid'); grid.innerHTML = '';
   v.cards.forEach((c,i) => {
     const b = document.createElement('button'); b.className = 'card';
     const t = document.createElement('div'); t.className = 't'; t.textContent = c.t;
     const a = document.createElement('div'); a.className = 'a'; a.textContent = c.a;
     b.append(t, a);
-    b.addEventListener('pointerdown', ev => { ev.preventDefault(); onPick(p, i, b); });
+    b.addEventListener('pointerdown', ev => { ev.preventDefault(); onPick(i, b); });
     grid.appendChild(b);
   });
 }
-function setMsg(p, text, cls){ const m = $('#b'+p+' .msg'); m.textContent = text; m.className = 'msg' + (cls?' '+cls:''); }
+function setMsg(text, cls){ const m = $('#msg'); m.textContent = text; m.className = 'msg' + (cls?' '+cls:''); }
+const flame = n => n > 0 ? ' 🔥' + n : '';
 
-document.querySelectorAll('.next').forEach(b => b.onclick = () => {
+$('#next').onclick = () => {
   if (mode === 'guest') { if (lastView && lastView.phase === 'over' && conn && conn.open) conn.send({ t:'next' }); }
-  else if (st && st.phase === 'over') nextRound();
-});
+  else if (mode === 'host' && st && st.phase === 'over') nextRound();
+};
 
 function render(v){
   lastView = v;
   if (v.phase === 'final') return showFinal(v);
-  const g = $('#game'), online = mode !== 'local';
-  g.classList.toggle('online', online);
-  g.classList.toggle('side', !online && cfg && cfg.layout === 'side');
-  $('#b0').classList.toggle('flip', !online && cfg && cfg.layout === 'face');
-  $('#b0').classList.toggle('hide', online && me !== 0);
-  $('#b1').classList.toggle('hide', online && me !== 1);
+  const g = $('#game');
   if (!g.classList.contains('on')) show('game');
-  const ps = online ? [me] : [0,1];
-  const over = v.phase === 'over';
+  const over = v.phase === 'over', p = me, q = 1 - p;
 
   const key = v.gid + '-' + v.round;
   if (g.dataset.key !== key) {
     g.dataset.key = key; guestSent = false;
-    ps.forEach(p => buildGrid(p, v));
+    buildGrid(v);
     if (mode === 'guest') {
       roundT0 = performance.now();
       curTrack = v.src ? { src:v.src, local:false } : null;
@@ -664,37 +662,44 @@ function render(v){
   }
   if (over) { clearInterval(barTimer); if (mode === 'guest') stopAudio(); }
 
-  $('#rd').textContent = 'Ronda ' + v.round + '/' + v.rounds;
-  $('#vs').textContent = v.names[0] + ' ' + v.scores[0] + ' · ' + v.scores[1] + ' ' + v.names[1];
   const last = v.round >= v.rounds;
   const ans = over ? v.cards[v.ansIdx] : null;
-
-  [0,1].forEach(p => { $('#b'+p+' .nm').textContent = v.names[p]; $('#b'+p+' .score').textContent = v.scores[p]; });
-  ps.forEach(p => {
-    $('#b'+p).classList.toggle('over', over);
-    $('#b'+p+' .next').textContent = last ? 'Ver resultado 🏁' : 'Siguiente ▶';
-    [...$('#b'+p+' .grid').children].forEach((c,i) => {
-      const isAns = over && i === v.ansIdx;
-      c.classList.toggle('wrong', v.picks[p].includes(i));
-      c.classList.toggle('right', isAns);
-      c.classList.toggle('dim', over && !isAns);
-      c.classList.toggle('locked', over || !!v.done[p]);
-      if (v.done[p] || over) c.classList.remove('pend');
-    });
-    const d = v.done[p], q = 1 - p, f = v.first;
-    let text, cls = '';
-    if (d === 'fail') { text = 'Fallaste: −1'; cls = 'lose'; }
-    else if (d === 'ok' && f === p) { text = '¡Primero! +1'; cls = 'win'; }
-    else if (d === 'ok' && f === null) { text = '✔ ¡Acertado!'; cls = 'win'; }
-    else if (d === 'ok') { text = 'Acertaste, pero ' + v.names[f] + ' fue antes: 0'; }
-    else if (f === q) { text = '⏳ ¡' + v.names[q] + ' ya acertó! Date prisa'; }
-    else text = 'Escucha y elige…';
-    if (over) {
-      const was = ' · Era: ' + ans.t + (ans.a ? ' — ' + ans.a : '');
-      text = (!d ? (f === null ? 'Nadie acertó' : 'Sin respuesta: 0') : text) + was;
-    }
-    setMsg(p, text, cls);
+  $('#board').dataset.p = p;
+  $('#rd').textContent = 'Ronda ' + v.round + '/' + v.rounds;
+  const vs = $('#vs'); vs.innerHTML = '';
+  [p, q].forEach((x, k) => {
+    if (k) vs.append(' · ');
+    const s = document.createElement('span'); s.append(v.names[x] + ' ' + v.scores[x]);
+    if (v.streaks[x] > 0) { const f = document.createElement('span'); f.className = 'fire'; f.textContent = flame(v.streaks[x]); s.append(f); }
+    vs.append(s);
   });
+  $('#nm').textContent = v.names[p]; $('#score').textContent = v.scores[p];
+  $('#board').classList.toggle('over', over);
+  $('#next').textContent = last ? 'Ver resultado 🏁' : 'Siguiente ▶';
+
+  [...$('#grid').children].forEach((c,i) => {
+    const isAns = over && i === v.ansIdx;
+    c.classList.toggle('wrong', v.picks[p].includes(i));
+    c.classList.toggle('right', isAns);
+    c.classList.toggle('dim', over && !isAns);
+    c.classList.toggle('locked', over || !!v.done[p]);
+    if (v.done[p] || over) c.classList.remove('pend');
+  });
+
+  const d = v.done[p], f = v.first;
+  let text, cls = '';
+  if (d === 'fail') { text = 'Fallaste: −1'; cls = 'lose'; }
+  else if (d === 'ok' && f === p && v.bonus[p]) { text = '🔥 ¡COMBO! ' + COMBO_AT + ' primeros seguidos: +2'; cls = 'combo'; }
+  else if (d === 'ok' && f === p) { text = '¡Primero! +1' + (v.streaks[p] > 0 ? ' · racha ' + v.streaks[p] + '/' + COMBO_AT : ''); cls = 'win'; }
+  else if (d === 'ok' && f === null) { text = '✔ ¡Acertado!'; cls = 'win'; }
+  else if (d === 'ok') { text = 'Acertaste, pero ' + v.names[f] + ' fue antes: 0'; }
+  else if (f === q) { text = '⏳ ¡' + v.names[q] + ' ya acertó! Date prisa'; }
+  else text = 'Escucha y elige…' + (v.streaks[p] > 0 ? ' · racha ' + v.streaks[p] + '/' + COMBO_AT : '');
+  if (over) {
+    const was = ' · Era: ' + ans.t + (ans.a ? ' — ' + ans.a : '');
+    text = (!d ? (f === null ? 'Nadie acertó' : 'Sin respuesta: 0') : text) + was;
+  }
+  setMsg(text, cls);
 }
 
 function showFinal(v){
@@ -708,7 +713,7 @@ function showFinal(v){
     const s = document.createElement('b'); s.textContent = v.scores[p];
     d.append(n, s); $('#fs').appendChild(d);
   });
-  $('#again').classList.toggle('hidden', mode === 'guest');
+  $('#again').classList.toggle('hidden', mode !== 'host');
   $('#waitHost').classList.toggle('hidden', mode !== 'guest');
   show('final');
 }
