@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Adivina la canción · duelo de 8 cartones</title>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 :root{
   --bg:#12121c; --panel:#1c1c2e; --card:#27273f; --card2:#30304f; --txt:#f2f2fa; --mut:#9a9ab8;
@@ -144,15 +143,6 @@ input[type=text]:focus,select:focus{outline:none;border-color:#6a6ad0}
       </div>
     </div>
 
-    <details id="adv">
-      <summary class="hint" style="cursor:pointer">Avanzado: servidor de relevo propio (TURN)</summary>
-      <div class="blk" style="margin-top:10px">
-        <p class="hint">Solo si no consigues conectar entre redes distintas. Se rellena con los datos de un servicio TURN (por ejemplo, una cuenta gratuita de Metered o Cloudflare). Se guarda en este móvil.</p>
-        <input type="text" id="turnUrl" placeholder="turn:servidor.ejemplo.com:443?transport=tcp" autocomplete="off">
-        <div class="row"><input type="text" id="turnUser" placeholder="usuario" autocomplete="off"><input type="text" id="turnPass" placeholder="contraseña" autocomplete="off"></div>
-      </div>
-    </details>
-
     <p id="err"></p>
     <button class="big" id="start">Crear partida</button>
   </div>
@@ -255,7 +245,7 @@ let pool = [], cfg = null, scores = [0,0], streaks = [0,0], names = ['Jugador 1'
 let used = new Set(), roundNo = 0, gid = 0, st = null;
 let timer = null, listenTimer = null, barTimer = null, pingTimer = null, startAt = 0, audioDone = false;
 let roundT0 = 0, rtt = 120, lastView = null, curTrack = null, soundOn = true, guestSent = false;
-let peer = null, conn = null;
+let conn = null;
 const audio = new Audio(); audio.preload = 'auto';
 
 /* ---------- utilidades ---------- */
@@ -402,7 +392,7 @@ function setupUI(){
 
 $('#start').onclick = async () => {
   const btn = $('#start'), err = $('#err'); err.textContent = '';
-  unlockAudio(); saveTurnFields();
+  unlockAudio();
   const label = btn.textContent;
   btn.disabled = true;
   try {
@@ -424,10 +414,10 @@ $('#lobbyCancel').onclick = leave;
 $('#lobbyStart').onclick = () => { if (mode==='host' && conn && conn.open) newGame(); };
 
 function cleanupNet(){
-  clearInterval(pingTimer);
-  try { conn && conn.close(); } catch(e){}
-  try { peer && peer.destroy(); } catch(e){}
-  peer = conn = null;
+  clearInterval(pingTimer); clearInterval(watchTimer); onWelcome = null;
+  try { if (conn && conn.open) conn.send({ t:'bye' }); } catch(e) {}
+  const b = bus; bus = null; conn = null; guestId = null; sid = null;
+  if (b) setTimeout(() => b.close(), 600);   // deja salir el aviso de despedida
 }
 function leave(msg){
   stopAudio(); clearTimeout(timer); clearTimeout(listenTimer); clearInterval(barTimer);
@@ -436,58 +426,68 @@ function leave(msg){
   show('setup'); $('#err').textContent = typeof msg === 'string' ? msg : '';
 }
 
-/* ---------- red (PeerJS) ---------- */
-const T = window.__TIMEOUTS || { broker:10000, direct:20000 };   // espera al servicio / a la conexión directa
+/* ---------- red: mensajes a través de servicios MQTT públicos (sin conexión directa entre móviles) ---------- */
+// Los dos móviles abren una conexión HACIA los servicios (como cualquier web) y se escriben por ahí. Funciona con wifi, 4G/5G, etc.
+const T = Object.assign({ broker:8000, direct:12000, dead:15000 }, window.__TIMEOUTS || {});   // espera a los servicios / a la pareja / sin señales
 const CODE_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const genCode = () => Array.from({length:4}, () => CODE_CH[Math.random()*CODE_CH.length|0]).join('');
-
-// Servidores para atravesar redes distintas (datos móviles, wifis distintas): STUN + TURN (relevo) público y gratuito
-const BASE_ICE = [
-  { urls:'stun:stun.l.google.com:19302' }, { urls:'stun:stun1.l.google.com:19302' },
-  { urls:'stun:global.stun.twilio.com:3478' }, { urls:'stun:openrelay.metered.ca:80' },
-  { urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp','turns:openrelay.metered.ca:443?transport=tcp'],
-    username:'openrelayproject', credential:'openrelayproject' }
+const rid = n => Array.from({length:n}, () => CODE_CH[Math.random()*CODE_CH.length|0]).join('');
+const BROKERS = [
+  ['EMQX',      'wss://broker.emqx.io:8084/mqtt'],
+  ['HiveMQ',    'wss://broker.hivemq.com:8884/mqtt'],
+  ['Mosquitto', 'wss://test.mosquitto.org:8081'],
+  ['Eclipse',   'wss://mqtt.eclipseprojects.io:443/mqtt']
 ];
-function iceServers(){
-  const l = [];
-  try {
-    const c = JSON.parse(localStorage.getItem('adv-turn') || 'null');
-    if (c && c.url) l.push({ urls:c.url.split(',').map(x=>x.trim()).filter(Boolean), username:c.user || undefined, credential:c.pass || undefined });
-  } catch(e) {}
-  return l.concat(BASE_ICE);
-}
-function newPeer(id){ const o = { config:{ iceServers:iceServers(), iceCandidatePoolSize:2 } }; return id ? new Peer(id, o) : new Peer(o); }
-function loadTurnFields(){ try { const c = JSON.parse(localStorage.getItem('adv-turn') || 'null') || {}; $('#turnUrl').value = c.url || ''; $('#turnUser').value = c.user || ''; $('#turnPass').value = c.pass || ''; } catch(e) {} }
-function saveTurnFields(){ try { const url = $('#turnUrl').value.trim(); if (url) localStorage.setItem('adv-turn', JSON.stringify({ url, user:$('#turnUser').value.trim(), pass:$('#turnPass').value.trim() })); else localStorage.removeItem('adv-turn'); } catch(e) {} }
-loadTurnFields();
+const MQTT_SRC = ['https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js', 'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js'];
+const TOPIC = 'adivina-la-cancion/v1/';
+let bus = null, guestId = null, sid = null, lastSeen = 0, watchTimer = null, onWelcome = null;
 
-// Errores con causa clara: servicio (PeerJS) / partida inexistente / conexión directa entre móviles
 class NetErr extends Error { constructor(kind, detail){ super(netText(kind, detail)); this.kind = kind; } }
 function netText(kind, d){
   const det = d ? ' Detalle técnico: ' + d + '.' : '';
-  if (kind === 'broker') return '⚠️ Falló el SERVICIO de conexión: el servidor gratuito (PeerJS) que presenta a los dos móviles no responde o te ha rechazado. No es un problema de vuestras redes. Espera un minuto y vuelve a intentarlo.' + det;
-  if (kind === 'notfound') return '⚠️ No existe ninguna partida con ese código. O el código está mal, o quien la creó ha cerrado la página, ha apagado la pantalla o ha perdido la conexión. Pídele que cree una partida nueva y que deje la pantalla encendida.' + det;
-  if (kind === 'direct') return '⚠️ Falló la CONEXIÓN DIRECTA entre los dos móviles: el servicio funciona y la partida existe, pero los móviles no logran comunicarse (ni siquiera con servidor de relevo). Suele deberse a VPN, «Relay privado» de iCloud, un bloqueador o una red muy restringida. Probad a desactivarlos o a cambiar de red (wifi ↔ datos).' + det;
+  if (kind === 'broker') return '⚠️ Falló el SERVICIO de mensajes: no he podido conectar con ninguno de los ' + BROKERS.length + ' servidores públicos que llevan los mensajes entre los móviles. Puede ser una caída momentánea, un bloqueador de contenido, una VPN o una red que bloquea conexiones. Espera un minuto, probad otra red (wifi ↔ datos) y vuelve a intentarlo.' + det;
+  if (kind === 'notfound') return '⚠️ No he recibido respuesta de ninguna partida con ese código. O el código está mal, o quien la creó ha cerrado la página, ha apagado la pantalla o ha perdido la conexión. Pídele que cree una partida nueva y que deje la pantalla encendida.' + det;
+  if (kind === 'busy') return '⚠️ Esa partida ya tiene dos jugadores.' + det;
   return 'Error de conexión.' + det;
 }
-function classify(e){
-  const t = e && e.type;
-  if (t === 'peer-unavailable') return new NetErr('notfound', e.message);
-  if (t === 'webrtc') return new NetErr('direct', e.message);
-  return new NetErr('broker', (t || '') + (e && e.message ? ' ' + e.message : ''));
+const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('net')); document.head.appendChild(s); });
+async function ensureMqtt(){
+  if (typeof mqtt !== 'undefined') return;
+  for (const u of MQTT_SRC) { try { await loadScript(u); if (typeof mqtt !== 'undefined') return; } catch(e) {} }
+  throw new NetErr('broker', 'no se pudo cargar la librería de mensajes (¿sin internet?)');
 }
-const iceState = c => { try { return c && c.peerConnection ? c.peerConnection.iceConnectionState + '/' + c.peerConnection.connectionState : 'sin datos'; } catch(e) { return 'sin datos'; } };
-async function linkKind(c){
-  try {
-    const stats = await c.peerConnection.getStats(); let sel = null;
-    stats.forEach(r => { if (r.type === 'transport' && r.selectedCandidatePairId) sel = stats.get(r.selectedCandidatePairId); });
-    if (!sel) stats.forEach(r => { if (r.type === 'candidate-pair' && r.nominated && r.state === 'succeeded') sel = r; });
-    const l = stats.get(sel.localCandidateId), r = stats.get(sel.remoteCandidateId);
-    return (l.candidateType === 'relay' || r.candidateType === 'relay') ? 'por servidor de relevo' : 'directa';
-  } catch(e) { return ''; }
+ensureMqtt().catch(() => {});
+
+// Se conecta a TODOS los servicios a la vez y envía/recibe por todos (basta con que los dos móviles compartan uno).
+async function openBus(subTopic, onMsg){
+  await ensureMqtt();
+  const b = { id: rid(8), seq: 0, up: new Set(), errs: {}, seen: new Set(), clients: [] };
+  BROKERS.forEach(([name, url]) => {
+    let c;
+    try { c = mqtt.connect(url, { clientId:'adv-' + b.id + '-' + name, clean:true, connectTimeout:T.broker, reconnectPeriod:3000, keepalive:30 }); }
+    catch(e) { b.errs[name] = e.message; return; }
+    c.on('connect', () => { b.up.add(name); c.subscribe(subTopic, { qos:0 }); });
+    c.on('close', () => b.up.delete(name));
+    c.on('error', e => { b.errs[name] = (e && e.message) || String(e); });
+    c.on('message', (t, buf) => {
+      let m; try { m = JSON.parse(buf.toString()); } catch(e) { return; }
+      if (m._) { if (b.seen.has(m._)) return; b.seen.add(m._); if (b.seen.size > 600) b.seen = new Set([...b.seen].slice(-300)); }   // mismo mensaje por varios servicios
+      onMsg(m);
+    });
+    b.clients.push(c);
+  });
+  b.pub = (topic, m) => { m._ = b.id + ':' + (++b.seq); const s = JSON.stringify(m); b.clients.forEach(c => { if (c.connected) { try { c.publish(topic, s, { qos:0 }); } catch(e) {} } }); };
+  b.close = () => b.clients.forEach(c => { try { c.end(true); } catch(e) {} });
+  b.names = () => [...b.up].join(', ') || 'ninguno';
+  await new Promise((res, rej) => {
+    const t0 = Date.now(), iv = setInterval(() => {
+      if (b.up.size > 0) { clearInterval(iv); res(); }
+      else if (Date.now() - t0 > T.broker) { clearInterval(iv); b.close(); rej(new NetErr('broker', Object.entries(b.errs).map(([k,v]) => k + ': ' + v).join(' · ') || 'sin respuesta en ' + T.broker/1000 + ' s')); }
+    }, 100);
+  });
+  return b;
 }
 
-// pantalla encendida y reconexión al servicio si el móvil estuvo en segundo plano
+// pantalla encendida y reconexión a los servicios si el móvil estuvo en segundo plano
 let wl = null;
 async function keepAwake(on){
   try {
@@ -495,102 +495,90 @@ async function keepAwake(on){
     else if (wl) { await wl.release(); wl = null; }
   } catch(e) {}
 }
-function reconnectBroker(){ try { if (peer && peer.disconnected && !peer.destroyed) peer.reconnect(); } catch(e) {} }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (mode !== 'idle') keepAwake(true); reconnectBroker(); } });
+function reconnectBus(){ if (bus) bus.clients.forEach(c => { try { if (!c.connected && !c.reconnecting) c.reconnect(); } catch(e) {} }); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (mode !== 'idle') keepAwake(true); reconnectBus(); } });
+
+// vigilante: si no llega ninguna señal de la pareja en un rato, se da por perdida
+function startWatch(){
+  clearInterval(watchTimer); lastSeen = Date.now();
+  watchTimer = setInterval(() => {
+    if (!conn || Date.now() - lastSeen <= T.dead) return;
+    if (mode === 'guest') leave('Se perdió la conexión con la partida (no llegan mensajes). Mirad si alguno de los móviles apagó la pantalla o perdió la señal.');
+    else if (mode === 'host') { if (st) leave('Tu pareja se ha desconectado.'); else dropGuest('Dejé de recibir señales de tu pareja.'); }
+  }, 1000);
+}
+function dropGuest(why){
+  conn = null; guestId = null; clearInterval(pingTimer);
+  $('#lobbyStart').disabled = true;
+  $('#lobbyMsg').textContent = why + ' Esperando a que se una…';
+}
 
 async function hostGame(){
-  if (typeof Peer === 'undefined') throw new NetErr('broker', 'no se pudo cargar la librería (¿sin internet?)');
   names = [$('#n0').value.trim() || 'Jugador 1', 'Jugador 2']; soundOn = true; me = 0; $('#snd').textContent = '🔊';
-  let code, lastErr = null;
-  for (let k = 0; k < 4 && !peer; k++) {
-    code = genCode();
-    const p = newPeer('adivina-' + code);
-    try {
-      await new Promise((res, rej) => { p.on('open', res); p.on('error', rej); setTimeout(() => rej({ type:'timeout', message:'sin respuesta en ' + T.broker/1000 + ' s' }), T.broker); });
-      peer = p;
-    } catch (e) {
-      try { p.destroy(); } catch(_){}
-      lastErr = e;
-      if (e.type !== 'unavailable-id') throw classify(e);   // solo se reintenta si el código ya estaba cogido
-    }
-  }
-  if (!peer) throw classify(lastErr || {});
-  mode = 'host';
-  peer.on('error', e => { if (mode === 'host') leave(classify(e).message); });
-  peer.on('disconnected', reconnectBroker);
-  peer.on('connection', c => {
-    if (conn && conn.open) { c.on('open', () => c.close()); return; }
-    try { conn && conn.close(); } catch(e) {}
-    conn = c; hookHost();
-    $('#lobbyMsg').textContent = 'Alguien se está conectando…';
-    setTimeout(() => {
-      if (conn === c && !c.open && mode === 'host') {
-        $('#lobbyMsg').textContent = netText('direct', 'estado ' + iceState(c)) + ' Vuelve a probar: el otro móvil puede intentarlo de nuevo con el mismo código.';
-        try { c.close(); } catch(e) {} conn = null;
-      }
-    }, T.direct + 3000);
-  });
-  $('#codeBig').textContent = code; $('#lobbyTitle').firstChild.textContent = 'Tu partida';
-  $('#lobbyMsg').textContent = 'Esperando a que se una… (deja esta pantalla encendida)'; $('#lobbyStart').disabled = true; $('#lobbyStart').classList.remove('hidden');
-  show('lobby'); keepAwake(true);
-}
-function hookHost(){
-  const c = conn;
-  c.on('open', () => { c.__opened = true; });
-  conn.on('data', m => {
-    c.__opened = true;
+  const code = rid(4); sid = rid(6); guestId = null;
+  const tIn = TOPIC + code + '/h', tOut = TOPIC + code + '/g';
+  bus = await openBus(tIn, m => {
+    if (mode !== 'host') return;
     if (m.t === 'hello') {
-      names[1] = String(m.name || 'Jugador 2').slice(0,14);
-      $('#lobbyMsg').textContent = '¡' + names[1] + ' se ha unido!'; $('#lobbyStart').disabled = false;
-      linkKind(conn).then(k => { if (k && !st) $('#lobbyMsg').textContent = '¡' + names[1] + ' se ha unido! · conexión ' + k; });
+      if (guestId && guestId !== m.g) { bus.pub(tOut, { t:'busy', g:m.g }); return; }
+      const first = !guestId;
+      guestId = m.g;
+      conn = { open:true, send: x => bus.pub(tOut, Object.assign({ g:guestId, s:sid }, x)), close(){ this.open = false; } };
+      conn.send({ t:'welcome' });
+      if (first) {
+        names[1] = String(m.name || 'Jugador 2').slice(0,14);
+        $('#lobbyMsg').textContent = '¡' + names[1] + ' se ha unido! · servicios: ' + bus.names(); $('#lobbyStart').disabled = false;
+        lastSeen = Date.now(); startWatch();
+        clearInterval(pingTimer); pingTimer = setInterval(() => { if (conn) conn.send({ t:'ping', ts:performance.now() }); }, 2000);
+      }
       if (st) publish();   // reconexión a mitad de partida: reenviar estado
+      return;
     }
-    else if (m.t === 'pick' && typeof m.i === 'number') pick(1, m.i, (+m.el || 0) + rtt/2);
+    if (!guestId || m.g !== guestId || m.s !== sid) return;   // otra partida u otro jugador
+    lastSeen = Date.now();
+    if (m.t === 'pick' && typeof m.i === 'number') pick(1, m.i, (+m.el || 0) + rtt/2);
     else if (m.t === 'next') { if (st && st.phase === 'over') nextRound(); }
     else if (m.t === 'pong') rtt = rtt*0.6 + Math.min(1500, performance.now() - m.ts) * 0.4;
+    else if (m.t === 'bye') { if (st) leave('Tu pareja se ha desconectado.'); else dropGuest('Tu pareja ha salido.'); }
   });
-  conn.on('close', () => {
-    if (mode !== 'host' || conn !== c) return;
-    if (st) return leave('Tu pareja se ha desconectado.');
-    // antes de empezar: la sala sigue abierta para otro intento
-    conn = null; clearInterval(pingTimer); $('#lobbyStart').disabled = true;
-    $('#lobbyMsg').textContent = c.__opened ? 'Tu pareja se desconectó antes de empezar. Esperando a que se una…'
-      : netText('direct', 'estado ' + iceState(c)) + ' Sigo esperando: el otro móvil puede volver a intentarlo con el mismo código.';
-  });
-  clearInterval(pingTimer);
-  pingTimer = setInterval(() => { if (conn && conn.open) conn.send({ t:'ping', ts:performance.now() }); }, 2000);
+  mode = 'host';
+  $('#codeBig').textContent = code; $('#lobbyTitle').firstChild.textContent = 'Tu partida';
+  $('#lobbyMsg').textContent = 'Esperando a que se una… (deja esta pantalla encendida) · servicios: ' + bus.names();
+  $('#lobbyStart').disabled = true; $('#lobbyStart').classList.remove('hidden');
+  show('lobby'); keepAwake(true);
 }
 
 async function joinGame(){
-  if (typeof Peer === 'undefined') throw new NetErr('broker', 'no se pudo cargar la librería (¿sin internet?)');
   const code = $('#codeIn').value.trim().toUpperCase();
   if (code.length !== 4) throw new Error('El código tiene 4 letras o números.');
   const myName = $('#n0').value.trim() || 'Jugador 2';
+  const gid = rid(8), tH = TOPIC + code + '/h', tG = TOPIC + code + '/g';
+  guestId = gid; sid = null;
   mode = 'guest'; me = 1; soundOn = false; $('#snd').textContent = '🔇';
-  peer = newPeer();
-  // fase 1: llegar al servicio de conexión
-  await new Promise((res, rej) => {
-    const t = setTimeout(() => rej(new NetErr('broker', 'sin respuesta en ' + T.broker/1000 + ' s')), T.broker);
-    peer.on('error', e => { clearTimeout(t); rej(classify(e)); });
-    peer.on('open', () => { clearTimeout(t); res(); });
-  });
-  // fase 2: abrir la conexión directa con el anfitrión
-  conn = peer.connect('adivina-' + code, { reliable:true });
-  await new Promise((res, rej) => {
-    const t = setTimeout(() => rej(new NetErr('direct', 'estado ICE ' + iceState(conn))), T.direct);
-    peer.on('error', e => { clearTimeout(t); rej(classify(e)); });
-    conn.on('error', e => { clearTimeout(t); rej(new NetErr('direct', e && e.message || e)); });
-    conn.on('open', () => { clearTimeout(t); conn.send({ t:'hello', name:myName }); res(); });
-  });
-  peer.on('error', e => { if (mode === 'guest') leave(classify(e).message); });
-  conn.on('data', m => {
+  bus = await openBus(tG, m => {
+    if (m.g !== gid) return;
+    if (m.t === 'welcome' || m.t === 'busy') { if (onWelcome) onWelcome(m); return; }
+    if (sid && m.s !== sid) return;
+    lastSeen = Date.now();
     if (m.t === 'state') render(m.v);
-    else if (m.t === 'ping') conn.send({ t:'pong', ts:m.ts });
+    else if (m.t === 'ping') conn && conn.send({ t:'pong', ts:m.ts });
+    else if (m.t === 'bye') leave('Quien creó la partida ha salido.');
   });
-  conn.on('close', () => { if (mode === 'guest') leave('Se perdió la conexión con la partida. Si es la segunda vez, mirad si alguno de los móviles apagó la pantalla o cambió de red.'); });
+  // saludo: se repite hasta que el anfitrión responda
+  const reply = await new Promise(res => {
+    const hello = () => bus.pub(tH, { t:'hello', name:myName, g:gid });
+    const iv = setInterval(hello, 1500); hello();
+    const end = r => { clearInterval(iv); clearTimeout(to); onWelcome = null; res(r); };
+    const to = setTimeout(() => end(null), T.direct);
+    onWelcome = end;
+  });
+  if (!reply) throw new NetErr('notfound', 'conectado a: ' + bus.names() + (Object.keys(bus.errs).length ? ' · errores: ' + Object.entries(bus.errs).map(([k,v]) => k + ': ' + v).join(' · ') : ''));
+  if (reply.t === 'busy') throw new NetErr('busy');
+  sid = reply.s;
+  conn = { open:true, send: x => bus.pub(tH, Object.assign({ g:gid, s:sid }, x)), close(){ this.open = false; } };
+  startWatch();
   $('#codeBig').textContent = code; $('#lobbyTitle').firstChild.textContent = 'Conectado ✓';
-  $('#lobbyMsg').textContent = 'Esperando a que el anfitrión empiece…'; $('#lobbyStart').classList.add('hidden');
-  linkKind(conn).then(k => { if (k && mode === 'guest' && !lastView) $('#lobbyMsg').textContent = 'Esperando a que el anfitrión empiece… · conexión ' + k; });
+  $('#lobbyMsg').textContent = 'Esperando a que el anfitrión empiece… · servicios: ' + bus.names(); $('#lobbyStart').classList.add('hidden');
   show('lobby'); keepAwake(true);
 }
 
