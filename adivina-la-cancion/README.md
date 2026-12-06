@@ -1,10 +1,23 @@
 # 🎧 Adivina la canción
 
-Duelo musical para dos: suena una canción, hay 16 cartones y gana el punto quien acierta primero.
+Duelo musical para dos, cada uno en su móvil: suena una canción, hay 8 cartones y gana el punto quien acierta primero.
 
-- Acierto primero: +1 · acierto tarde: 0 · fallo: −1
-- Modos: un solo móvil (cara a cara) o cada uno en su móvil (código de 4 letras, conexión con PeerJS)
-- Canciones: previews de 30 s de iTunes, o tus propios archivos de audio
+## Reglas
+- Acertar el primero: +1 · acertar tarde: 0 · fallar: −1.
+- 🔥 **Combo:** si eres el primero en acertar 3 canciones seguidas, +1 punto extra (y la racha vuelve a empezar). La racha se rompe si fallas, si el rival acierta antes o si no respondes.
+- Se juega a 5, 10, 15 o 20 rondas.
 
-Es un único `index.html` sin dependencias que instalar. Para jugar en dos móviles hay que servirlo por internet
-(por ejemplo con GitHub Pages) y abrir el mismo enlace en los dos.
+## Cómo se juega
+1. Uno elige «Crear partida», su nombre, una temática y las rondas. Le sale un código de 4 letras.
+2. El otro elige «Unirme con código» e introduce el código.
+3. Quien creó la partida pulsa «Empezar».
+
+## Temáticas
+Por época (pop español 80s/90s/2000s/actual, hits internacionales 80s/90s/2000s, éxitos actuales, años 60 y 70),
+por estilo (rock clásico, rock español, rock 90-2000, indie español, reggaeton clásico y actual, pop latino,
+baladas, dance, hip hop, flamenco y rumba), mezcla de todo, o tus propios artistas.
+
+## Detalles técnicos
+- Un único `index.html`, sin dependencias que instalar. Hay que servirlo por internet (por ejemplo con GitHub Pages).
+- Canciones: fragmentos de 30 s de iTunes, con Deezer como respaldo; o tus propios archivos de audio.
+- Conexión entre móviles: PeerJS (servicio público gratuito).
