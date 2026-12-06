@@ -285,9 +285,9 @@ async function loadNet(){
   const custom = $('#custom').value.split(',').map(s=>s.trim()).filter(Boolean).slice(0,16);
   const artists = custom.length ? custom : PRESETS[preset];
   const res = await Promise.allSettled(artists.map(fetchArtist));
-  const all = [], seen = new Set();
+  const all = [], seen = new Set(), ids = new Set();
   let ok = 0;
-  for (const r of res) if (r.status === 'fulfilled') { ok++; for (const t of r.value) if (!seen.has(t.key)) { seen.add(t.key); all.push(t); } }
+  for (const r of res) if (r.status === 'fulfilled') { ok++; for (const t of r.value) if (!seen.has(t.key) && !ids.has(t.id)) { seen.add(t.key); ids.add(t.id); all.push(t); } }
   if (!ok) throw new Error('No pude conectar con iTunes. ¿Hay internet? Si abriste esta página dentro de otra aplicación, ábrela en el navegador o usa «Mis archivos».');
   return all;
 }
